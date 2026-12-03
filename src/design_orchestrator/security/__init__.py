@@ -1,8 +1,19 @@
-"""Security policy enforcement (minimal deny-by-default in Phase 1, hardened in Phase 5).
+"""Security policy: deny-by-default authorization, approvals, and secret minimization.
 
-Will enforce separated read / write / verify permissions, deny external writes and
-destructive operations by default, require explicit approval, and redact secrets
-from logs and evidence. Enforcement lives in code, never only in prompts.
-
-Status: placeholder boundary only; no policy implemented.
+Enforcement lives in code, never in prompts. The policy is not a sandbox; executor isolation
+is planned for phase 5 (see SECURITY.md).
 """
+
+from .approvals import ApprovalProvider, InMemoryApprovalProvider, check_approval
+from .policy import PolicyDecision, PolicyEngine
+from .redaction import redact_text, sanitize_message
+
+__all__ = [
+    "ApprovalProvider",
+    "InMemoryApprovalProvider",
+    "PolicyDecision",
+    "PolicyEngine",
+    "check_approval",
+    "redact_text",
+    "sanitize_message",
+]

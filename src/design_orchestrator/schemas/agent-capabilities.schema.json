@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:agent-capabilities",
+  "title": "AgentCapabilities",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "adapter_id", "operations", "resource_types"],
+  "properties": {
+    "contract_version": { "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion" },
+    "adapter_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" },
+    "operations": {
+      "allOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet" }],
+      "minItems": 1
+    },
+    "resource_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "urn:design-orchestrator:schema:common#/$defs/resourceType" }
+    }
+  }
+}

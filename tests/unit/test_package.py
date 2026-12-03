@@ -28,6 +28,7 @@ def test_subpackage_is_importable(name: str) -> None:
     assert module.__doc__, f"{name} must document its responsibility"
 
 
-def test_no_runtime_dependencies() -> None:
+def test_runtime_dependencies_are_only_those_approved_by_adr() -> None:
+    # Phase 0 asserted zero dependencies; ADR-007 approves jsonschema as the only one.
     pyproject = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["dependencies"] == []
+    assert pyproject["project"]["dependencies"] == ["jsonschema>=4.18,<5"]

@@ -1,8 +1,7 @@
-"""Execution engine core (planned for Phase 1).
+"""Execution engine core.
 
-Will own task lifecycle, state transitions, and coordination between contracts,
-adapters, security policy, validation, and evidence. It must stay agnostic of any
-specific executor agent and of the consumer project's framework.
-
-Status: placeholder boundary only; no behavior implemented.
+``engine.Engine`` coordinates validation, authorization, approvals, dispatch, result
+validation, lifecycle, and evidence. ``config`` loads configuration layers, ``lifecycle`` holds
+the task state machine, and ``evidence`` persists allowlisted evidence and JSONL logs.
+The core never imports concrete adapters and never calls AI models.
 """

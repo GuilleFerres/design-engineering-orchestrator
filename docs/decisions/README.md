@@ -7,6 +7,11 @@
 | [ADR-003](ADR-003-agent-adapters.md) | Arquitectura basada en adaptadores de agentes | Aceptado |
 | [ADR-004](ADR-004-global-and-project-configuration.md) | Configuración global y específica por proyecto | Aceptado |
 | [ADR-005](ADR-005-secure-by-default.md) | Seguridad, aprobación y aislamiento por defecto | Aceptado |
+| [ADR-006](ADR-006-data-formats.md) | Formatos de datos | Aceptado |
+| [ADR-007](ADR-007-jsonschema-dependency.md) | `jsonschema` como dependencia de ejecución | Aceptado |
+| [ADR-008](ADR-008-contract-versioning.md) | Versionado de contratos | Aceptado |
+| [ADR-009](ADR-009-evidence-and-observability.md) | Evidencias y observabilidad | Aceptado |
+| [ADR-010](ADR-010-policy-approvals-lifecycle.md) | Política, aprobaciones y ciclo de vida de las tareas | Aceptado |
 
 ## Reglas
 
