@@ -1,0 +1,22 @@
+# Synthetic project that reads, writes, and verifies documents.
+contract_version = "1.0"
+project_id = "demo-docs"
+
+[execution]
+adapter = "mock"
+timeout_seconds = 30
+
+[policy]
+allowed_operations = ["READ", "WRITE", "VERIFY"]
+# WRITE is beyond the global ceiling, so it must be widened explicitly.
+widen_operations = ["WRITE"]
+
+[[policy.resources]]
+type = "document"
+id = "doc-*"
+operations = ["READ", "WRITE", "VERIFY"]
+
+[[policy.resources]]
+type = "component"
+id = "cmp-button"
+operations = ["READ"]

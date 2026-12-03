@@ -1,0 +1,9 @@
+# Synthetic global configuration (user level). Overrides built-in defaults.
+contract_version = "1.0"
+
+[execution]
+timeout_seconds = 60
+
+[policy]
+# Ceiling for every project: projects may narrow it, or widen it only explicitly.
+allowed_operations = ["READ", "VERIFY"]

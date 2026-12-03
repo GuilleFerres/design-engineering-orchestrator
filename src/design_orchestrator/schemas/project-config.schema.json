@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:project-config",
+  "title": "ProjectConfig",
+  "description": "Per-project configuration, written in TOML and stored in the consumer repository.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "project_id",
+    "execution",
+    "policy"
+  ],
+  "properties": {
+    "contract_version": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion"
+    },
+    "project_id": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/projectId"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter"
+      ],
+      "properties": {
+        "adapter": {
+          "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier"
+        },
+        "timeout_seconds": {
+          "$ref": "urn:design-orchestrator:schema:common#/$defs/timeoutSeconds"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resources"
+      ],
+      "properties": {
+        "allowed_operations": {
+          "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet"
+        },
+        "widen_operations": {
+          "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet",
+          "description": "Operations the project explicitly enables beyond the global ceiling."
+        },
+        "resources": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "id",
+              "operations"
+            ],
+            "properties": {
+              "type": {
+                "$ref": "urn:design-orchestrator:schema:common#/$defs/resourceType"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(\\*|(?!/)(?!.*//)(?!(?:.*/)?\\.{1,2}(?:/|$))[A-Za-z0-9._:/-]{1,256}\\*?)$",
+                "description": "Exact id, a prefix ending in '*', or '*'. Same segment rules as resource ids."
+              },
+              "operations": {
+                "allOf": [
+                  {
+                    "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet"
+                  }
+                ],
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Relative paths resolve against the config file directory."
+        }
+      }
+    }
+  }
+}

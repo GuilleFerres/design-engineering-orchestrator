@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:task-result",
+  "title": "TaskResult",
+  "description": "Normalized response of the engine for one task run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "run_id", "status", "execution_status", "verification_status", "requires_verification", "data", "errors", "duration_ms", "evidence_ref"],
+  "properties": {
+    "contract_version": { "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion" },
+    "task_id": {
+      "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" }, { "type": "null" }],
+      "description": "Null when the submitted task was not valid."
+    },
+    "run_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/runId" },
+    "status": { "type": "string", "enum": ["COMPLETED", "FAILED", "BLOCKED", "REQUIRES_REVIEW"] },
+    "execution_status": { "type": "string", "enum": ["SUCCEEDED", "FAILED", "NOT_EXECUTED"] },
+    "verification_status": { "type": "string", "enum": ["NOT_REQUIRED", "PENDING", "VERIFIED", "FAILED"] },
+    "requires_verification": { "type": "boolean" },
+    "data": { "type": "object" },
+    "errors": { "type": "array", "items": { "$ref": "urn:design-orchestrator:schema:error-detail" } },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "evidence_ref": { "type": ["string", "null"], "maxLength": 4096 }
+  }
+}

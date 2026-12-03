@@ -4,9 +4,9 @@ Sistema reutilizable y agnóstico del agente para orquestar agentes de IA en tar
 Claude Code planifica y supervisa; un motor en Python ejecuta, valida y registra; los agentes
 ejecutores (el primero: Cursor CLI con Figma MCP) realizan el trabajo a través de adaptadores independientes.
 
-> **Estado: fase 0 — fundamentos.** El repositorio contiene la estructura, la documentación y un
-> paquete importable vacío. **Todavía no existe ninguna funcionalidad de orquestación, adaptadores,
-> workflows ni Figma.**
+> **Estado: fase 1 — core y contratos (en revisión).** El motor valida, autoriza, despacha y
+> registra tareas, pero **solo con un adaptador simulado** y **aprobaciones simuladas**. Todavía no
+> hay ningún agente real, ni Cursor CLI, ni Figma MCP, ni llamadas de red.
 
 ## Inicio rápido
 
@@ -15,25 +15,35 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
+design-orchestrator run examples/tasks/read-document.json \
+  --config examples/projects/demo-docs/design-orchestrator.toml \
+  --global-config examples/global/global.toml
 ```
 
 Si `python3 -m venv` no está disponible (en algunos sistemas Debian/Ubuntu falta `ensurepip`), utiliza
 `uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"` en su lugar.
 
-Requiere Python 3.11 o superior. El paquete no tiene dependencias de ejecución; `pytest` es la única
-dependencia de desarrollo.
+Requiere Python 3.11 o superior. Única dependencia de ejecución: `jsonschema` (ADR-007).
+Dependencia de desarrollo: `pytest`.
 
-## Qué existe hoy y qué está planificado
+## Qué es real, qué es simulado y qué está planificado
 
 | Capacidad | Estado | Fase |
 |---|---|---|
-| Estructura del paquete, documentación, ADR y pruebas básicas | ✅ Existe | 0 |
-| Core del motor y contratos JSON | Planificado | 1 |
+| Contratos JSON Schema + modelos tipados (versión 1.0) | ✅ Implementado | 1 |
+| Configuración global y por proyecto (TOML) con precedencia | ✅ Implementado | 1 |
+| Política de denegación por defecto (`PolicyEngine`) | ✅ Implementado | 1 |
+| Máquina de estados de las tareas | ✅ Implementado | 1 |
+| Evidencias JSON y logs JSONL con minimización de datos | ✅ Implementado | 1 |
+| CLI `design-orchestrator` | ✅ Implementado | 1 |
+| Integración continua (Python 3.11 y 3.12) | ✅ Implementado | 1 |
+| Adaptador de ejecución | 🧪 **Simulado** (`MockAdapter`) | 1 |
+| Aprobaciones | 🧪 **Simuladas** (sin identidad ni autenticación) | 1 |
 | Adaptador Cursor CLI | Planificado | 2 |
 | Integración con Claude Code | Planificado | 3 |
 | Workflows con Figma MCP | Planificado | 4 |
-| Seguridad reforzada, aislamiento y observabilidad | Planificado | 5 |
-| Configuración multiproyecto e instalación | Planificado | 6 |
+| Aislamiento, aprobación humana real, retención de evidencias | Planificado | 5 |
+| Instalación multiproyecto (`init`) | Planificado | 6 |
 | Integración con Design Engineering Skills | Planificado | 7 |
 | Distribución y estabilidad | Planificado | 8 |
 
@@ -41,18 +51,23 @@ dependencia de desarrollo.
 
 | Ruta | Propósito |
 |---|---|
-| `src/design_orchestrator/` | Paquete del motor; un subpaquete por responsabilidad (ver `ARCHITECTURE.md`) |
-| `tests/unit`, `tests/integration`, `tests/acceptance` | Niveles de prueba; ninguno llama a modelos de IA reales ni a Figma |
-| `docs/architecture/` | Notas de arquitectura detalladas |
-| `docs/decisions/` | Registros de decisiones de arquitectura (ADR) |
-| `examples/` | Solo ejemplos sintéticos |
-| `scripts/` | Scripts auxiliares de desarrollo |
+| `src/design_orchestrator/contracts/` | Modelos tipados, versionado y validación de contratos |
+| `src/design_orchestrator/schemas/` | JSON Schemas (datos del paquete) |
+| `src/design_orchestrator/core/` | Motor, configuración, ciclo de vida y evidencias |
+| `src/design_orchestrator/security/` | Política, aprobaciones y ocultación de secretos |
+| `src/design_orchestrator/adapters/` | Interfaz `AgentAdapter`, registro y `MockAdapter` |
+| `src/design_orchestrator/cli.py` | CLI |
+| `tests/unit`, `tests/integration`, `tests/acceptance` | Pruebas deterministas, sin red |
+| `examples/` | Configuraciones, tareas y aprobaciones sintéticas |
+| `docs/architecture/`, `docs/cli.md`, `docs/decisions/` | Contratos, configuración, CLI y ADR |
 
 ## Lecturas siguientes
 
 - [PRODUCT.md](PRODUCT.md) — qué problema resuelve y para quién
 - [ARCHITECTURE.md](ARCHITECTURE.md) — componentes, límites y flujo de datos
+- [docs/architecture/contracts.md](docs/architecture/contracts.md) — contratos y códigos de error
+- [docs/cli.md](docs/cli.md) — comandos y códigos de salida
 - [ROADMAP.md](ROADMAP.md) — fases con criterios de aceptación
-- [SECURITY.md](SECURITY.md) — principios de seguridad y notificación de vulnerabilidades
+- [SECURITY.md](SECURITY.md) — principios de seguridad y límites actuales
 - [AGENTS.md](AGENTS.md) — reglas para los agentes de IA que trabajan en este repositorio
 - [CHANGELOG.md](CHANGELOG.md)

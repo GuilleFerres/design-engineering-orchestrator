@@ -1,0 +1,14 @@
+[
+  {
+    "contract_version": "1.0",
+    "approval_id": "appr-write-001",
+    "task_id": "task-write-001",
+    "task_fingerprint": "cd3f013e1d4113b430bda5f9cd49e0cb697787bd4f711c4ce0e5b7e47416d3bd",
+    "project_id": "demo-docs",
+    "operation": "WRITE",
+    "resources": [{ "type": "document", "id": "doc-intro" }],
+    "approved_by": "synthetic-reviewer",
+    "approved_at": "2026-12-01T09:05:00Z",
+    "expires_at": "2099-01-01T00:00:00Z"
+  }
+]

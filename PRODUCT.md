@@ -37,7 +37,7 @@ sustituir Figma o Cursor, almacenar credenciales y almacenar datos de proyectos 
 
 ## Estado actual
 
-Solo la fase 0: estructura y documentación. Consulta [ROADMAP.md](ROADMAP.md) para los siguientes pasos.
+Fase 1 en revisión: motor determinista con contratos, configuración, política y evidencias, usando solo un adaptador y aprobaciones simulados. Consulta [README.md](README.md) y [ROADMAP.md](ROADMAP.md).
 
 ## Preguntas de producto abiertas
 

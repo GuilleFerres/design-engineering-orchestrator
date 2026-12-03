@@ -1,8 +1,6 @@
-"""Executor agent adapters (first adapter planned for Phase 2).
+"""Executor adapters.
 
-Each adapter translates engine task contracts into a concrete executor (the first
-one will be Cursor CLI) and translates its output back into result contracts.
-Adapter output is always treated as untrusted data.
-
-Status: placeholder boundary only; no adapter implemented.
+``base`` defines the provider-independent ``AgentAdapter`` interface and ``registry`` the
+``AdapterRegistry``. ``mock`` is the only implementation in phase 1 and is simulated.
+The core imports only ``base`` and ``registry``.
 """

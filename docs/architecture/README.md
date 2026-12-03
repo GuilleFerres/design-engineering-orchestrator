@@ -1,7 +1,10 @@
 # Notas de arquitectura
 
-Aquí se ubicarán los documentos de arquitectura detallados (diseño de componentes, especificaciones
-de contratos, modelo de amenazas). La visión general está en [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
-y las decisiones, en [`docs/decisions/`](../decisions/).
+La visión general está en [`ARCHITECTURE.md`](../../ARCHITECTURE.md) y las decisiones, en
+[`docs/decisions/`](../decisions/).
 
-- **Estado:** todavía no hay documentos detallados; el primero (contratos y ciclo de vida de las tareas) llega con la fase 1.
+| Documento | Contenido |
+|---|---|
+| [contracts.md](contracts.md) | Contratos 1.0, ejecución frente a verificación, códigos de error |
+| [configuration.md](configuration.md) | Capas, precedencia y reglas de configuración |
+| [../cli.md](../cli.md) | Comandos, salida y códigos de salida de la CLI |
