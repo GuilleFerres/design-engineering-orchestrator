@@ -32,6 +32,7 @@ Objetivo: adaptador de Cursor CLI validado solo con simulaciones y procesos loca
 | T5 | S13, S14 | inline | hecho (sin commit, por instrucción) |
 | T6 | S3, S15, S16 | inline | hecho (sin commit, por instrucción) |
 | T7 | S1–S16 (revisión DEO-003-R) | inline | hecho (sin commit, por instrucción) |
+| T8 | S15 (cierre técnico DEO-003-C) | inline | hecho (solo documentación, sin commit) |
 
 Ruta inline: las unidades dependen entre sí (runner → adaptador → CLI); sin motivo de escritor paralelo.
 
@@ -39,7 +40,7 @@ Ruta inline: las unidades dependen entre sí (runner → adaptador → CLI); sin
 
 - L1 (2026-12-04): petición original DEO-003 (texto completo en la conversación; secciones 1–19).
 - L2: base de partida: 215 pruebas pasan (Python 3.12.3). La fase 1 está en revisión (PR #2 abierta, sin merge): no está cerrada; la fase 2 se apila sobre `feat/core-contracts` por instrucción explícita.
-- L3: Cursor CLI instalado: `agent` y `cursor-agent` → `~/.local/share/cursor-agent/versions/2026.12.02-8b70b6c/cursor-agent`. Comandos ejecutados: `agent --version`, `agent --help`, `agent help status|models|about|mcp|create-chat`. No ejecutados: `-p`, `status`, `models`, `about`, `login` (red o datos de cuenta).
+- L3: Cursor CLI instalado: `agent` y `cursor-agent` → mismo binario de la instalación local, versión 2026.12.02-8b70b6c. Comandos ejecutados: `agent --version`, `agent --help`, `agent help status|models|about|mcp|create-chat`. No ejecutados: `-p`, `status`, `models`, `about`, `login` (red o datos de cuenta).
 - L4: hallazgo: `--print` "Has access to all tools, including write and shell"; no hay opción verificada para restringir herramientas individuales ni para desactivar la persistencia de chats. Decisión: ejecución real bloqueada en la raíz de composición (CLI).
 - L5: `tests/unit/test_core_independence.py` prohíbe `subprocess` en todo el paquete; se restringe a `adapters/process.py` (ADR).
 - L6: implementado `adapters/process.py`, `adapters/cursor/` (config, prompt, parser, errors, adapter, diagnostics), CLI `run --adapter-config` y `cursor-doctor`. Único cambio de contrato: `AdapterError` admite `INVALID_RESULT` (ADR-014). `core/`, `contracts/`, `security/` y `schemas/` sin cambios.
@@ -49,3 +50,4 @@ Ruta inline: las unidades dependen entre sí (runner → adaptador → CLI); sin
 - L10 (2026-12-04): petición DEO-003-R: auditoría técnica, funcional y de seguridad de la fase 2; "Corregir únicamente defectos comprobados dentro del alcance de la fase 2." "Detenerse después de completar la auditoría."
 - L11: defectos reproducidos antes de corregir (script en un directorio temporal): D1 clasificación por números sueltos y nombres de archivo; D2 proceso iniciado con cancelación previa; D3 stderr truncado aceptado; D4 `prompt_too_large` alcanzable y etiquetado como INVALID_RESULT; D5 diagnóstico buscaba valores en toda la ayuda. Corregidos con 16 pruebas de regresión; D6 (bloqueo solo en la raíz de composición, ejecutable autorizado solo por nombre) documentado en SECURITY.md con prueba AST de la CLI.
 - L12: verificación: `pytest` 426 passed; `cursor-doctor` contra el `agent` instalado ok (incluida `sandbox_option`). `unshare -rn` no permitido en este sistema: la ausencia de red se apoya en comprobaciones estáticas y el guardia de procesos.
+- L13 (2026-12-04): petición DEO-003-C: "Actualizar exclusivamente la documentación"; "Resolverla distinguiendo entre cierre técnico y habilitación operativa." ROADMAP, README, CHANGELOG, ARCHITECTURE, SECURITY y docs/adapters/cursor.md actualizados; fase 2 cerrada técnicamente, habilitación operativa en la fase 5; fase 1 en revisión hasta la primera ejecución de GitHub Actions. Rutas de instalación locales eliminadas. Sin cambios de código ni pruebas.
