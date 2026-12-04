@@ -22,6 +22,18 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
   ejecutables reales.
 - ADR-011 a ADR-016 y documentación de adaptadores (`docs/adapters/`).
 
+### Documentación (cierre técnico DEO-003-C)
+
+- ROADMAP distingue entre **cierre técnico** (simulaciones) y **habilitación operativa** (uso real
+  con aislamiento y aprobación humana), y resuelve la dependencia circular entre las fases 2 y 5: la
+  fase 2 queda cerrada técnicamente y su habilitación operativa pasa a la fase 5, con todos los
+  criterios pendientes explícitos. Las fases 3 y 4 pueden desarrollarse con simulaciones.
+- La fase 1 se mantiene en revisión hasta confirmar la primera ejecución de GitHub Actions.
+- Evidencias de cierre registradas: 426 pruebas, 16 de regresión, cinco defectos corregidos,
+  `cursor-doctor` con `ok=true` sobre la versión 2026.12.02-8b70b6c, autenticación no comprobada y
+  sin inferencia real.
+- Eliminadas de la documentación las rutas de instalación locales.
+
 ### Corregido (revisión DEO-003-R)
 
 - La clasificación de errores ya no confunde números sueltos (`line 429`, `401 bytes`) ni nombres de

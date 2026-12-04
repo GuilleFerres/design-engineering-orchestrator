@@ -1,8 +1,10 @@
 # Arquitectura
 
 > **Estado:** la fase 1 implementa el core, los contratos, la configuración, la política y las
-> evidencias. La fase 2 añade `ProcessRunner` y el adaptador de Cursor CLI, validado con
-> simulaciones y con su **ejecución real bloqueada**. Las aprobaciones son simuladas. Cada componente indica
+> evidencias. La fase 2 añade `ProcessRunner` y el adaptador de Cursor CLI, **cerrado
+> técnicamente** con simulaciones y con su **ejecución real bloqueada**; su habilitación operativa
+> (aislamiento, JSON real verificado y aprobación humana) corresponde a la fase 5. Las aprobaciones
+> son simuladas. Cada componente indica
 > si está implementado, simulado o planificado.
 
 ## Resumen
@@ -108,6 +110,7 @@ Una tarea bloqueada nunca llega al adaptador. `WRITE` y `DESTRUCTIVE` nunca term
 |---|---|
 | Cómo invoca Claude Code al motor (CLI, servidor MCP o ambos) | Fase 3 |
 | Cómo se aíslan los procesos ejecutores (la interrupción ya está decidida en ADR-013) | Fase 5 |
+| Habilitación operativa de Cursor CLI (sustituye la decisión 1 de ADR-014) | Fase 5 |
 | Vínculo persistente entre una escritura y su verificación | Fases 4 y 5 |
 | Identidad y persistencia de las aprobaciones humanas | Fase 5 |
 | Ubicación por defecto de la configuración global | Fase 6 |

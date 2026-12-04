@@ -3,8 +3,9 @@
 > **Estado (fase 2):** la denegación por defecto, la separación de permisos, la validación de
 > recursos, las aprobaciones vinculadas a la tarea y la minimización de evidencias están
 > implementadas y probadas. Las aprobaciones son **simuladas**. La fase 2 introduce un ejecutor
-> externo (Cursor CLI) cuya **ejecución real está bloqueada** porque no puede garantizarse su
-> aislamiento (ver más abajo). El aislamiento de ejecutores, la aprobación humana real y el modelo
+> externo (Cursor CLI), cerrado técnicamente con simulaciones, cuya **ejecución real está
+> bloqueada** porque no puede garantizarse su aislamiento (ver más abajo). Su habilitación operativa
+> requiere el aislamiento de la fase 5 y aprobación humana previa. El aislamiento de ejecutores, la aprobación humana real y el modelo
 > de amenazas llegan en la fase 5.
 
 ## Principios
@@ -41,8 +42,9 @@ se registra como evidencia.
 
 Cursor CLI en modo `--print` anuncia acceso a todas las herramientas, incluidas escritura y shell, y
 no ofrece ninguna opción verificada para restringir herramientas concretas, desactivar servidores
-MCP configurados ni evitar que se guarden los chats. Un modo llamado `ask` o `--sandbox enabled` no
-son garantías de aislamiento comprobadas. Por eso (ADR-014):
+MCP configurados ni evitar que se guarden los chats. Los modos `ask` y `plan`, `--sandbox enabled` y
+la ausencia de `--approve-mcps` **solo constan en `--help`**: no se han verificado en ninguna
+ejecución real y no son garantías de aislamiento. Por eso (ADR-014):
 
 - **La ejecución real está bloqueada**: la CLI registra `CursorAdapter` solo con `--adapter-config`
   y siempre con `BlockedProcessRunner`, que nunca lanza un proceso.

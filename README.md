@@ -4,11 +4,13 @@ Sistema reutilizable y agnóstico del agente para orquestar agentes de IA en tar
 Claude Code planifica y supervisa; un motor en Python ejecuta, valida y registra; los agentes
 ejecutores (el primero: Cursor CLI con Figma MCP) realizan el trabajo a través de adaptadores independientes.
 
-> **Estado: fase 2 — adaptador Cursor CLI (en revisión).** El motor valida, autoriza, despacha y
-> registra tareas con un adaptador simulado y con el adaptador de Cursor CLI, que se valida **solo
-> con simulaciones y procesos locales de prueba**: su **ejecución real está bloqueada** hasta que
-> existan controles de aislamiento (fase 5). Las aprobaciones son simuladas. No hay Figma MCP ni
-> llamadas de red.
+> **Estado: fase 2 — adaptador Cursor CLI, cerrada técnicamente.** El motor valida, autoriza,
+> despacha y registra tareas con un adaptador simulado y con el adaptador de Cursor CLI, validado
+> **solo con simulaciones y procesos locales de prueba**. Su **ejecución real está bloqueada**: la
+> habilitación operativa (aislamiento, comprobación del JSON real y aprobación humana) es parte de la
+> fase 5. La fase 1 sigue en revisión hasta confirmar la primera ejecución de GitHub Actions. Las
+> aprobaciones son simuladas. No hay Figma MCP ni llamadas de red. Ver
+> [ROADMAP.md](ROADMAP.md#cierre-técnico-y-habilitación-operativa).
 
 ## Inicio rápido
 
@@ -38,10 +40,11 @@ Dependencia de desarrollo: `pytest`.
 | Máquina de estados de las tareas | ✅ Implementado | 1 |
 | Evidencias JSON y logs JSONL con minimización de datos | ✅ Implementado | 1 |
 | CLI `design-orchestrator` | ✅ Implementado | 1 |
-| Integración continua (Python 3.11 y 3.12) | ✅ Implementado | 1 |
+| Integración continua (Python 3.11 y 3.12) | ✅ Implementado; primera ejecución en GitHub pendiente | 1 |
 | Adaptador de ejecución | 🧪 **Simulado** (`MockAdapter`) | 1 |
 | Aprobaciones | 🧪 **Simuladas** (sin identidad ni autenticación) | 1 |
-| Adaptador Cursor CLI (`CursorAdapter`, `READ` y `VERIFY`) | 🧪 **Validado con simulaciones; ejecución real bloqueada** | 2 |
+| Adaptador Cursor CLI (`CursorAdapter`, `READ` y `VERIFY`) | 🧪 **Cerrado técnicamente con simulaciones; ejecución real bloqueada** | 2 |
+| Habilitación operativa de Cursor CLI (aislamiento, JSON real, aprobación humana) | ⛔ Pendiente | 5 |
 | `ProcessRunner` (timeout, cancelación, límites de salida) | ✅ Implementado | 2 |
 | Diagnóstico `cursor-doctor` (sin inferencia) | ✅ Implementado | 2 |
 | Integración con Claude Code | Planificado | 3 |

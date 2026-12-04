@@ -1,8 +1,22 @@
 # Adaptador Cursor CLI
 
-> **Estado (fase 2):** implementado y validado **solo con simulaciones y procesos locales de
-> prueba**. La **ejecución real está bloqueada** (ADR-014): ninguna tarea llega a lanzar Cursor CLI.
-> No se ha ejecutado `agent -p` contra ningún modelo ni se ha consumido cuota.
+> **Estado (fase 2): cerrado técnicamente.** Implementado y validado **solo con simulaciones y
+> procesos locales de prueba**. La **ejecución real está bloqueada** (ADR-014): ninguna tarea llega a
+> lanzar Cursor CLI. No se ha ejecutado `agent -p` contra ningún modelo ni se ha consumido cuota. La
+> habilitación operativa corresponde a la fase 5 (ver
+> [ROADMAP.md](../../ROADMAP.md#cierre-técnico-y-habilitación-operativa)).
+
+## Evidencias de cierre técnico
+
+| Evidencia | Resultado |
+|---|---|
+| Pruebas automatizadas | 426 superadas, sin red ni ejecutables reales |
+| Pruebas de regresión (revisión DEO-003-R) | 16, tras reproducir y corregir cinco defectos |
+| Cursor CLI localizado | Versión 2026.12.02-8b70b6c |
+| `cursor-doctor` (solo `--version` y `--help`) | `ok=true` |
+| Autenticación | **No comprobada** (requiere comunicación externa) |
+| Inferencia real | **Ninguna** |
+| Ejecución real | **Bloqueada** |
 
 ## Qué es real, qué es simulado y qué está bloqueado
 
@@ -22,8 +36,8 @@
 
 ## Inspección de Cursor CLI (2026-12-04)
 
-Versión inspeccionada: **`2026.12.02-8b70b6c`** (`~/.local/bin/agent` y `~/.local/bin/cursor-agent`,
-enlaces al mismo binario).
+Versión inspeccionada: **`2026.12.02-8b70b6c`** (ejecutables `agent` y `cursor-agent`, enlaces al
+mismo binario de la instalación local).
 
 Comandos ejecutados (ninguno realiza inferencia ni autenticación):
 
@@ -174,11 +188,14 @@ design-orchestrator cursor-doctor --adapter-config cursor.toml
 | Forma del envoltorio JSON de `--print` | **No** (supuesta) | Requiere inferencia |
 | Que `--mode ask` sea realmente de solo lectura | **No** | Solo lo afirma la ayuda |
 | Que `--sandbox enabled` aísle algo en Linux | **No** | Sin ejecución real |
-| Servidores MCP cargados desde `~/.cursor` con `HOME` heredado | **No** | Sin ejecución real |
+| Servidores MCP cargados desde la configuración de Cursor del usuario (con `HOME` heredado) | **No** | Sin ejecución real |
 | Texto real de los errores de autenticación, modelo y permisos | **No** | Fixtures sintéticos; solo el de cuota procede de un error observado |
 | Persistencia de chats con `--print` | **No** | Sin opción para desactivarla |
 
 ## Requisitos para habilitar la ejecución real
+
+Son los criterios de habilitación operativa de la fase 2, que se resuelven en la fase 5 y siempre
+con **aprobación humana previa**:
 
 1. Mecanismo de aislamiento efectivo (contenedor o usuario dedicado, sin red salvo la del proveedor,
    sistema de archivos de solo lectura salvo un directorio temporal) decidido en un ADR (fase 5).
