@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Same usage-limit text reported inside an is_error envelope with exit 0.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "{\"type\": \"result\", \"subtype\": \"error\", \"is_error\": true, \"duration_ms\": 1234, \"duration_api_ms\": 1200, \"result\": \"ActionRequiredError: Your team has reached its usage limit Please reach out to an admin to enable on-demand usage, or return on 12/7/2026 when your limit resets.\", \"session_id\": \"00000000-0000-0000-0000-000000000000\", \"request_id\": \"synthetic-request\"}",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "USAGE_LIMIT",
+    "failure": "usage_limit"
+  }
+}

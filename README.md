@@ -4,9 +4,11 @@ Sistema reutilizable y agnóstico del agente para orquestar agentes de IA en tar
 Claude Code planifica y supervisa; un motor en Python ejecuta, valida y registra; los agentes
 ejecutores (el primero: Cursor CLI con Figma MCP) realizan el trabajo a través de adaptadores independientes.
 
-> **Estado: fase 1 — core y contratos (en revisión).** El motor valida, autoriza, despacha y
-> registra tareas, pero **solo con un adaptador simulado** y **aprobaciones simuladas**. Todavía no
-> hay ningún agente real, ni Cursor CLI, ni Figma MCP, ni llamadas de red.
+> **Estado: fase 2 — adaptador Cursor CLI (en revisión).** El motor valida, autoriza, despacha y
+> registra tareas con un adaptador simulado y con el adaptador de Cursor CLI, que se valida **solo
+> con simulaciones y procesos locales de prueba**: su **ejecución real está bloqueada** hasta que
+> existan controles de aislamiento (fase 5). Las aprobaciones son simuladas. No hay Figma MCP ni
+> llamadas de red.
 
 ## Inicio rápido
 
@@ -39,7 +41,9 @@ Dependencia de desarrollo: `pytest`.
 | Integración continua (Python 3.11 y 3.12) | ✅ Implementado | 1 |
 | Adaptador de ejecución | 🧪 **Simulado** (`MockAdapter`) | 1 |
 | Aprobaciones | 🧪 **Simuladas** (sin identidad ni autenticación) | 1 |
-| Adaptador Cursor CLI | Planificado | 2 |
+| Adaptador Cursor CLI (`CursorAdapter`, `READ` y `VERIFY`) | 🧪 **Validado con simulaciones; ejecución real bloqueada** | 2 |
+| `ProcessRunner` (timeout, cancelación, límites de salida) | ✅ Implementado | 2 |
+| Diagnóstico `cursor-doctor` (sin inferencia) | ✅ Implementado | 2 |
 | Integración con Claude Code | Planificado | 3 |
 | Workflows con Figma MCP | Planificado | 4 |
 | Aislamiento, aprobación humana real, retención de evidencias | Planificado | 5 |
@@ -55,11 +59,13 @@ Dependencia de desarrollo: `pytest`.
 | `src/design_orchestrator/schemas/` | JSON Schemas (datos del paquete) |
 | `src/design_orchestrator/core/` | Motor, configuración, ciclo de vida y evidencias |
 | `src/design_orchestrator/security/` | Política, aprobaciones y ocultación de secretos |
-| `src/design_orchestrator/adapters/` | Interfaz `AgentAdapter`, registro y `MockAdapter` |
+| `src/design_orchestrator/adapters/` | Interfaz `AgentAdapter`, registro, `MockAdapter` y `ProcessRunner` |
+| `src/design_orchestrator/adapters/cursor/` | Adaptador Cursor CLI (configuración, instrucciones, parser, diagnóstico) |
 | `src/design_orchestrator/cli.py` | CLI |
 | `tests/unit`, `tests/integration`, `tests/acceptance` | Pruebas deterministas, sin red |
+| `tests/fixtures/cursor/` | Fixtures **sintéticos** de Cursor CLI |
 | `examples/` | Configuraciones, tareas y aprobaciones sintéticas |
-| `docs/architecture/`, `docs/cli.md`, `docs/decisions/` | Contratos, configuración, CLI y ADR |
+| `docs/architecture/`, `docs/adapters/`, `docs/cli.md`, `docs/decisions/` | Contratos, configuración, adaptadores, CLI y ADR |
 
 ## Lecturas siguientes
 
@@ -67,6 +73,7 @@ Dependencia de desarrollo: `pytest`.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — componentes, límites y flujo de datos
 - [docs/architecture/contracts.md](docs/architecture/contracts.md) — contratos y códigos de error
 - [docs/cli.md](docs/cli.md) — comandos y códigos de salida
+- [docs/adapters/cursor.md](docs/adapters/cursor.md) — adaptador Cursor CLI: capacidades comprobadas, configuración y límites
 - [ROADMAP.md](ROADMAP.md) — fases con criterios de aceptación
 - [SECURITY.md](SECURITY.md) — principios de seguridad y límites actuales
 - [AGENTS.md](AGENTS.md) — reglas para los agentes de IA que trabajan en este repositorio

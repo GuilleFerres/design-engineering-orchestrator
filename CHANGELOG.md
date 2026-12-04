@@ -6,6 +6,40 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+### Añadido (fase 2 — adaptador Cursor CLI)
+
+- `ProcessRunner` y `SubprocessRunner` (`adapters/process.py`): listas de argumentos sin shell,
+  validación de ejecutable y directorio, entorno explícito, lectura concurrente acotada, timeout,
+  cancelación y terminación del grupo de procesos en POSIX; sin reintentos.
+- `CursorAdapter` (`adapters/cursor/`) para `READ` y `VERIFY`: configuración del proveedor en
+  `cursor.toml`, constructor de instrucciones, `CursorOutputParser` por capas con cuarentena de
+  contenido con apariencia de instrucciones y normalización de errores (incluido el límite de uso).
+- `BlockedProcessRunner`: la ejecución real de Cursor CLI queda bloqueada en esta fase.
+- CLI: `run --adapter-config` (registra el adaptador `cursor` con la ejecución bloqueada) y
+  `cursor-doctor` (solo `--version` y `--help`; sin inferencia ni autenticación).
+- Fixtures sintéticos de Cursor CLI, ejemplo `examples/projects/demo-cursor/` y pruebas unitarias,
+  de integración y de aceptación; salvaguarda en `conftest.py` que impide a las pruebas lanzar
+  ejecutables reales.
+- ADR-011 a ADR-016 y documentación de adaptadores (`docs/adapters/`).
+
+### Corregido (revisión DEO-003-R)
+
+- La clasificación de errores ya no confunde números sueltos (`line 429`, `401 bytes`) ni nombres de
+  archivo (`model.json not found`) con límites de uso, autenticación, permisos o modelos.
+- `SubprocessRunner` no inicia el proceso si la cancelación ya se había solicitado.
+- El parser rechaza también los resultados con stderr truncado.
+- Una tarea cuyo contenido excede el tamaño máximo de instrucciones falla con
+  `[cursor.prompt_too_large]` (antes, `INVALID_RESULT` con un mensaje engañoso).
+- `cursor-doctor` busca `json`, `ask`/`plan` y `enabled` dentro de la entrada de cada opción, no en
+  cualquier parte de la ayuda, y añade la comprobación `sandbox_option`.
+- Documentadas las limitaciones de seguridad comprobadas en la revisión (SECURITY.md).
+
+### Cambiado (fase 2)
+
+- `AdapterError` admite también `INVALID_RESULT` (ADR-014). El esquema `AdapterResponse` no cambia.
+- La prueba de independencia permite `subprocess` solo en `adapters/process.py` y comprueba que no
+  se usa `shell=True` (ADR-011).
+
 ### Añadido (fase 1 — core y contratos)
 
 - Contratos versión 1.0 con JSON Schema y modelos tipados: Task, TaskResult, ProjectConfig,

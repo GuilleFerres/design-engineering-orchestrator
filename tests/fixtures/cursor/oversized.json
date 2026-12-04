@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "stdout exceeded the limit; the runner stopped the process.",
+  "operation": "READ",
+  "process_outcome": "OUTPUT_LIMIT_EXCEEDED",
+  "returncode": -15,
+  "stdout": "{\"type\": \"result\", \"result\": \"AAAA",
+  "stderr": "",
+  "stdout_exceeded": true,
+  "expected": {
+    "code": "INVALID_RESULT",
+    "failure": "output_limit_exceeded"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Valid envelope; the model ignored the response contract.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"duration_ms\": 1234, \"duration_api_ms\": 1200, \"result\": \"Sure! The document looks fine.\", \"session_id\": \"00000000-0000-0000-0000-000000000000\", \"request_id\": \"synthetic-request\"}",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "INVALID_RESULT",
+    "failure": "invalid_result"
+  }
+}

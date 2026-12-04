@@ -1,9 +1,11 @@
 # Seguridad
 
-> **Estado (fase 1):** la denegación por defecto, la separación de permisos, la validación de
+> **Estado (fase 2):** la denegación por defecto, la separación de permisos, la validación de
 > recursos, las aprobaciones vinculadas a la tarea y la minimización de evidencias están
-> implementadas y probadas. Las aprobaciones son **simuladas**. El aislamiento de ejecutores, la
-> aprobación humana real y el modelo de amenazas llegan en la fase 5.
+> implementadas y probadas. Las aprobaciones son **simuladas**. La fase 2 introduce un ejecutor
+> externo (Cursor CLI) cuya **ejecución real está bloqueada** porque no puede garantizarse su
+> aislamiento (ver más abajo). El aislamiento de ejecutores, la aprobación humana real y el modelo
+> de amenazas llegan en la fase 5.
 
 ## Principios
 
@@ -35,6 +37,56 @@ se registra como evidencia.
 > **Fase 1:** el único proveedor es `InMemoryApprovalProvider`, una simulación sin identidad,
 > autenticación ni persistencia. **No existe todavía una aprobación humana segura.**
 
+## Ejecutores externos (fase 2)
+
+Cursor CLI en modo `--print` anuncia acceso a todas las herramientas, incluidas escritura y shell, y
+no ofrece ninguna opción verificada para restringir herramientas concretas, desactivar servidores
+MCP configurados ni evitar que se guarden los chats. Un modo llamado `ask` o `--sandbox enabled` no
+son garantías de aislamiento comprobadas. Por eso (ADR-014):
+
+- **La ejecución real está bloqueada**: la CLI registra `CursorAdapter` solo con `--adapter-config`
+  y siempre con `BlockedProcessRunner`, que nunca lanza un proceso.
+- Solo se declaran `READ` y `VERIFY`; `WRITE` y `DESTRUCTIVE` se bloquean en `PolicyEngine` antes
+  del despacho, aunque haya aprobación.
+- Invocación fija con lista de argumentos y sin shell; nunca `--force`, `--yolo`,
+  `--approve-mcps`, `--trust`, `--resume`, `--continue`, `--api-key`, `--header` ni `--endpoint`.
+- La tarea no puede cambiar el ejecutable, los argumentos, el modelo, el timeout ni los límites:
+  los parámetros reservados se rechazan y el resto no se envía.
+- Entorno mínimo (lista cerrada de nombres; nunca se guardan valores) y ejecutable con ruta absoluta
+  llamado `agent` o `cursor-agent`.
+- La salida es un dato no confiable: se valida por capas, se rechaza si está truncada, es ambigua o
+  no cumple el contrato, y se pone en cuarentena si parece contener instrucciones.
+- Los mensajes de error son fijos: el texto del ejecutor (que puede contener datos de la cuenta) se
+  clasifica y no se copia. No se registran prompts ni respuestas sin procesar.
+- Ante un límite de uso no se reintenta ni se cambia de modelo, cuenta o proveedor.
+- Las pruebas no pueden lanzar ejecutables reales (`tests/conftest.py`).
+
+`ProcessRunner` **no es un sandbox**: controla el arranque, el tiempo y el volumen de salida, no lo
+que el proceso hace con los permisos del usuario.
+
+Alcance real del bloqueo y otras limitaciones comprobadas en la revisión DEO-003-R:
+
+- El bloqueo está en la **raíz de composición**: ninguna tarea, parámetro, opción de CLI ni campo
+  de `cursor.toml` puede seleccionar un runner real (probado). Pero el código Python que integre el
+  paquete sí puede construir `CursorAdapter` con `SubprocessRunner` y registrarlo; hacerlo es un
+  cambio de código que debe revisarse y documentarse en un ADR.
+- La comprobación del ejecutable verifica la ruta absoluta, que exista, que sea ejecutable y su
+  **nombre** (`agent` o `cursor-agent`), no su autenticidad: un enlace o un programa renombrado pasa
+  la comprobación. No se verifican hashes ni firmas.
+- `cursor.toml` es una entrada **de confianza**: `cursor-doctor` ejecuta `--version` y `--help` del
+  ejecutable que indique. No uses configuraciones de procedencia desconocida.
+- La duración real puede superar el timeout en el periodo de gracia y la espera de los lectores
+  (hasta unos 6 s); el motor marca entonces la tarea como `EXECUTION_TIMEOUT`.
+- La detección de contenido con apariencia de instrucciones es heurística: **no protege por
+  completo frente a la inyección de instrucciones** (puede dar falsos negativos y falsos positivos).
+  La protección real es que el resultado nunca se ejecuta y que el orquestador lo trata como dato.
+- `TaskResult.data` (resumen y hallazgos del modelo) se imprime en stdout sin ocultación de secretos;
+  nunca se guarda en evidencias.
+- Entre la validación del ejecutable y su arranque puede sustituirse el archivo (TOCTOU), y en POSIX
+  el identificador de grupo podría reutilizarse tras terminar el proceso: riesgos residuales bajos
+  que solo un mecanismo de aislamiento elimina (fase 5). Requisitos para habilitar la ejecución real:
+[docs/adapters/cursor.md](docs/adapters/cursor.md#requisitos-para-habilitar-la-ejecución-real).
+
 ## Límites conocidos
 
 - La política del motor **no es un sandbox**: no garantiza que un ejecutor externo respete los límites
@@ -50,7 +102,9 @@ se registra como evidencia.
   evidencias.
 - Si el archivo de aprobaciones de la CLI no es válido, no se ejecuta nada y tampoco se genera
   evidencia (el error se produce antes de entregar la tarea al motor).
-- El tiempo límite se comprueba después de la ejecución; un adaptador en proceso no puede interrumpirse.
+- El tiempo límite se comprueba después de la ejecución para adaptadores en proceso; los procesos
+  externos se interrumpen (`ProcessRunner`). En Windows solo se termina el proceso hijo directo, y
+  en POSIX un descendiente que cree su propia sesión escapa de la terminación del grupo.
 - Las evidencias no se firman ni rotan.
 
 ## Notificación de vulnerabilidades

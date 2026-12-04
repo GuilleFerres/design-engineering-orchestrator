@@ -67,7 +67,8 @@ fecha normalizada a UTC). Cualquier cambio en la tarea cambia la huella. `design
 
 Respuesta en bruto de un adaptador: `contract_version`, `task_id`, `run_id`, `outcome`
 (`SUCCEEDED`, `FAILED`, `NEEDS_REVIEW`), `data`, `errors` (códigos `EXECUTION_FAILED`,
-`EXECUTION_TIMEOUT` o `USAGE_LIMIT`, los mismos que puede lanzar `AdapterError`) y, en tareas
+`EXECUTION_TIMEOUT` o `USAGE_LIMIT`; `AdapterError` admite además `INVALID_RESULT` para que un
+adaptador rechace salida no fiable del ejecutor, ADR-014) y, en tareas
 `VERIFY`, `verified`. La respuesta debe ser JSON puro (sin `NaN` ni objetos de Python).
 El motor rechaza con `INVALID_RESULT` cualquier respuesta que no cumpla el esquema, cuyos
 identificadores no coincidan con la ejecución o que omita `verified` en una tarea `VERIFY`.

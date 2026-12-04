@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Process terminated by the runner after the timeout.",
+  "operation": "READ",
+  "process_outcome": "TIMED_OUT",
+  "returncode": -15,
+  "stdout": "",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "EXECUTION_TIMEOUT",
+    "failure": "timeout"
+  }
+}

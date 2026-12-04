@@ -8,7 +8,8 @@ personas ni organizaciones reales.
 | `global/global.toml` | Configuración global: techo `READ` + `VERIFY` |
 | `projects/demo-docs/` | Proyecto que lee, escribe (ampliación explícita) y verifica documentos `doc-*` |
 | `projects/demo-readonly/` | Proyecto de solo lectura sobre cualquier documento |
-| `tasks/*.json` | Tareas de lectura, escritura y verificación |
+| `projects/demo-cursor/` | Proyecto con el adaptador `cursor` y su `cursor.toml` sintético (ejecución real bloqueada) |
+| `tasks/*.json` | Tareas de lectura, escritura y verificación (`read-cursor.json` para el adaptador `cursor`) |
 | `approvals/write-document.json` | Aprobación **simulada** de `tasks/write-document.json` (su huella exacta) |
 
 Si modificas `tasks/write-document.json`, su huella cambia y la aprobación deja de valer: genera la

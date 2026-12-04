@@ -1,7 +1,8 @@
 # Arquitectura
 
 > **Estado:** la fase 1 implementa el core, los contratos, la configuración, la política y las
-> evidencias. El único adaptador es simulado y las aprobaciones son simuladas. Cada componente indica
+> evidencias. La fase 2 añade `ProcessRunner` y el adaptador de Cursor CLI, validado con
+> simulaciones y con su **ejecución real bloqueada**. Las aprobaciones son simuladas. Cada componente indica
 > si está implementado, simulado o planificado.
 
 ## Resumen
@@ -29,7 +30,9 @@ flowchart LR
     end
     R --> A[AgentAdapter]
     A -. fase 1 .-> M[MockAdapter<br/>simulado]
-    A -. fase 2 .-> X[Cursor CLI]
+    A --> CA[CursorAdapter<br/>fase 2]
+    CA --> PR[ProcessRunner]
+    PR -. bloqueado .-> X[Cursor CLI]
     X -. fase 4 .-> F[(Figma MCP)]
     E -- TaskResult JSON --> O
     AP[ApprovalProvider<br/>simulado] --> S
@@ -48,7 +51,8 @@ flowchart LR
 | Aprobaciones | `security/approvals.py` | 🧪 Simulado (`InMemoryApprovalProvider`) |
 | Ocultación de secretos | `security/redaction.py` | ✅ Implementado (defensa adicional) |
 | Interfaz y registro de adaptadores | `adapters/base.py`, `adapters/registry.py` | ✅ Implementado |
-| Agentes ejecutores | `adapters/mock.py` | 🧪 Simulado; Cursor CLI planificado (fase 2) |
+| Agentes ejecutores | `adapters/mock.py`, `adapters/cursor/` | 🧪 `MockAdapter` simulado; `CursorAdapter` validado con simulaciones, ejecución real bloqueada (ADR-014) |
+| Ejecución de procesos externos | `adapters/process.py` | ✅ Implementado (no es un sandbox; ADR-011, ADR-013) |
 | Evidencias y logs estructurados | `core/evidence.py` | ✅ Implementado (sin retención ni firma, fase 5) |
 | CLI | `cli.py` | ✅ Implementado |
 | Herramientas externas (MCP) | — | Planificado (fase 4) |
@@ -78,9 +82,11 @@ Una tarea bloqueada nunca llega al adaptador. `WRITE` y `DESTRUCTIVE` nunca term
 ## Límites y reglas
 
 - **Dirección de dependencias:** `core` importa solo `adapters.base` y `adapters.registry`, nunca un
-  adaptador concreto. La CLI es quien registra `MockAdapter`. Una prueba lo comprueba.
+  adaptador concreto. La CLI es quien registra `MockAdapter` y, solo con `--adapter-config`,
+  `CursorAdapter` con `BlockedProcessRunner`. Una prueba lo comprueba.
 - **Agnosticismo del agente:** nada en `core`, `contracts` ni `security` menciona Cursor, Figma, Claude
-  ni el adaptador simulado. El paquete no importa módulos de red ni de procesos.
+  ni el adaptador simulado. El paquete no importa módulos de red, y `subprocess` solo en
+  `adapters/process.py` (ADR-011).
 - **Límite de confianza:** la respuesta del adaptador se valida contra un esquema, sus identificadores
   deben coincidir con la ejecución y sus mensajes se limpian. Nunca se ejecuta ni se trata como instrucciones.
 - **Seguridad en código:** la política se evalúa antes del despacho. Los prompts no son controles.
@@ -90,7 +96,9 @@ Una tarea bloqueada nunca llega al adaptador. `WRITE` y `DESTRUCTIVE` nunca term
 ## Límites de la implementación actual
 
 - Estado en memoria por ejecución: sin persistencia, sin reanudación y sin tareas en espera de aprobación.
-- Tiempo límite comprobado después de la ejecución: un adaptador en proceso no puede interrumpirse.
+- Tiempo límite comprobado después de la ejecución para adaptadores en proceso; los procesos externos
+  sí se interrumpen (`ProcessRunner`, ADR-013).
+- Cursor CLI: ejecución real bloqueada; forma del JSON de salida pendiente de verificar (ADR-012).
 - Aprobaciones simuladas, sin identidad, autenticación ni persistencia.
 - Evidencias sin retención, rotación ni firma; el log JSONL no se rota.
 
@@ -99,9 +107,9 @@ Una tarea bloqueada nunca llega al adaptador. `WRITE` y `DESTRUCTIVE` nunca term
 | Decisión | Necesaria para |
 |---|---|
 | Cómo invoca Claude Code al motor (CLI, servidor MCP o ambos) | Fase 3 |
-| Cómo se interrumpen y aíslan los procesos ejecutores | Fases 2 y 5 |
+| Cómo se aíslan los procesos ejecutores (la interrupción ya está decidida en ADR-013) | Fase 5 |
 | Vínculo persistente entre una escritura y su verificación | Fases 4 y 5 |
 | Identidad y persistencia de las aprobaciones humanas | Fase 5 |
 | Ubicación por defecto de la configuración global | Fase 6 |
 
-Las decisiones ya tomadas están en [docs/decisions/](docs/decisions/) (ADR-001 a ADR-010).
+Las decisiones ya tomadas están en [docs/decisions/](docs/decisions/) (ADR-001 a ADR-016).

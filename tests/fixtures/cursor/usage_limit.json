@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Usage limit (text observed previously; anonymized, synthetic replay). Exit 1, stderr.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "ActionRequiredError: Your team has reached its usage limit Please reach out to an admin to enable on-demand usage, or return on 12/7/2026 when your limit resets.",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "USAGE_LIMIT",
+    "failure": "usage_limit"
+  }
+}

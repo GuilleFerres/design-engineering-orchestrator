@@ -3,8 +3,9 @@
 Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutarse con
 `python -m design_orchestrator`.
 
-> **Fase 1:** `run` usa exclusivamente el adaptador simulado `MockAdapter` y aprobaciones simuladas.
-> No ejecuta agentes reales ni accede a la red.
+> **Fase 2:** `run` usa el adaptador simulado `MockAdapter` y, solo con `--adapter-config`, el
+> adaptador `cursor` con la **ejecución real bloqueada**. Las aprobaciones son simuladas. No ejecuta
+> agentes reales ni accede a la red.
 
 ## Comandos
 
@@ -14,7 +15,8 @@ Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutars
 | `design-orchestrator --version` | Versión (texto) |
 | `design-orchestrator validate-task [ARCHIVO\|-]` | Valida una tarea y muestra su huella |
 | `design-orchestrator validate-config PROYECTO.toml [--global-config GLOBAL.toml]` | Valida y combina la configuración y muestra la configuración efectiva |
-| `design-orchestrator run [ARCHIVO\|-] --config PROYECTO.toml [--global-config GLOBAL.toml] [--approvals APROBACIONES.json]` | Ejecuta una tarea con `MockAdapter` |
+| `design-orchestrator run [ARCHIVO\|-] --config PROYECTO.toml [--global-config GLOBAL.toml] [--approvals APROBACIONES.json] [--adapter-config CURSOR.toml]` | Ejecuta una tarea; `--adapter-config` registra además el adaptador `cursor` (ejecución real bloqueada) |
+| `design-orchestrator cursor-doctor --adapter-config CURSOR.toml` | Diagnostica la instalación de Cursor CLI ejecutando solo `--version` y `--help` |
 
 `-` (o no indicar archivo) lee de la entrada estándar. Las entradas mayores de 1 MiB se rechazan.
 La tarea y `--approvals` no pueden leerse ambas de la entrada estándar (código 2).
@@ -47,6 +49,20 @@ Cada aprobación se puede usar una sola vez: su uso queda marcado en
 `<raíz de evidencias>/<project_id>/approvals-used/`, así que repetir el mismo `run` con la misma
 aprobación termina en `BLOCKED` con `INVALID_APPROVAL` (código 4). Si el archivo de aprobaciones no
 es válido, no se ejecuta nada y no se genera evidencia (código 3).
+
+## Adaptador Cursor CLI
+
+- Sin `--adapter-config`, una tarea con `"adapter": "cursor"` termina en `BLOCKED` con
+  `ADAPTER_NOT_FOUND` (código 4): el adaptador está deshabilitado por defecto.
+- Con `--adapter-config`, la configuración se valida (código 3 si no es válida, sin ejecutar nada) y
+  el adaptador se registra con `BlockedProcessRunner`: la tarea termina en `FAILED` con
+  `EXECUTION_FAILED` `[cursor.real_execution_blocked]` (código 5), o `[cursor.not_installed]` si el
+  ejecutable no existe. No se lanza ningún proceso.
+- `cursor-doctor` imprime un informe JSON (`ok`, `version`, `checks`, `inference_performed: false`,
+  `real_execution: "blocked"`); código 0 si todas las comprobaciones pasan, 5 si alguna falla, 3 si
+  la configuración no es válida. La autenticación no se comprueba (requiere comunicación externa).
+
+Detalles: [adapters/cursor.md](adapters/cursor.md).
 
 ## Evidencias
 

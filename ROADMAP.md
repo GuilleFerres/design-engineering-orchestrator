@@ -1,13 +1,14 @@
 # Roadmap
 
 Cada fase termina con una revisión. **Una fase solo comienza cuando se han cumplido y revisado los
-criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión).
+criterios de aceptación de la anterior.** Fase actual: **fase 2** (en revisión; la fase 1 sigue
+en revisión en la PR #2 y la fase 2 se ha desarrollado encima por instrucción expresa).
 
 | Fase | Nombre | Depende de | Estado |
 |---|---|---|---|
 | 0 | Fundamentos del proyecto | — | Completada (PR #1) |
 | 1 | Core y contratos | 0 | En revisión |
-| 2 | Adaptador Cursor CLI | 1 | Planificada |
+| 2 | Adaptador Cursor CLI | 1 | En revisión |
 | 3 | Integración con Claude Code | 1, 2 | Planificada |
 | 4 | Integración con Figma MCP | 2, 3 | Planificada |
 | 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada |
@@ -56,16 +57,20 @@ criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión
 ## Fase 2 — Adaptador Cursor CLI
 
 - **Objetivo:** ejecutar tareas del motor mediante Cursor CLI como primer ejecutor real.
-- **Entregables:** adaptador de Cursor CLI que implemente la interfaz de la fase 1; invocación de
-  procesos con tiempos límite y salida acotada; análisis de la salida del ejecutor como dato no
-  confiable; pruebas de contrato con fixtures grabados; documentación del adaptador.
+- **Entregables:** adaptador de Cursor CLI que implemente la interfaz de la fase 1 (`READ` y
+  `VERIFY`); `ProcessRunner` con tiempos límite, cancelación y salida acotada; análisis de la salida
+  del ejecutor como dato no confiable; configuración del proveedor; diagnóstico `cursor-doctor`;
+  pruebas con fixtures **sintéticos** y procesos locales; documentación del adaptador; ADR-011 a ADR-016.
 - **Dependencias:** interfaz y contratos de la fase 1.
-- **Límites:** sin escrituras en Figma; las pruebas nunca llaman a modelos de IA reales (solo fixtures grabados o simulaciones).
+- **Límites:** sin escrituras en Figma; las pruebas nunca llaman a modelos de IA reales (solo
+  fixtures sintéticos o simulaciones); **ejecución real bloqueada** hasta disponer de aislamiento (ADR-014).
 - **Criterios de aceptación:**
-  - [ ] El adaptador supera el conjunto compartido de pruebas de contrato de adaptadores.
-  - [ ] La salida del ejecutor malformada, demasiado grande o con apariencia de instrucciones se rechaza o se pone en cuarentena (probado).
-  - [ ] Si falta Cursor CLI o sus credenciales, falla de forma segura con un error claro.
-  - [ ] El core no cambia, salvo para el registro del adaptador.
+  - [x] El adaptador supera las pruebas de contrato de adaptadores (protocolo, registro, capacidades, respuesta validada por el motor).
+  - [x] La salida del ejecutor malformada, demasiado grande o con apariencia de instrucciones se rechaza o se pone en cuarentena (probado).
+  - [x] Si falta Cursor CLI, falla de forma segura con un error claro (`[cursor.not_installed]`, probado). La falta de credenciales se clasifica (`[cursor.authentication_required]`) solo con fixtures sintéticos.
+  - [x] El core no cambia, salvo para el registro del adaptador: `core/` no se modifica; único cambio de contrato, `AdapterError` admite `INVALID_RESULT` (ADR-014).
+  - [ ] Forma real del JSON de salida verificada con una ejecución autorizada (pendiente; requiere inferencia).
+  - [ ] Ejecución real habilitada (bloqueada a propósito hasta la fase 5).
 
 ## Fase 3 — Integración con Claude Code
 

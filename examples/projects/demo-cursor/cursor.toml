@@ -1,0 +1,22 @@
+# Synthetic Cursor CLI adapter configuration (provider-specific; see docs/adapters/cursor.md).
+# No credentials belong here. The executable path is fictitious.
+config_version = "1.0"
+
+[cursor]
+executable = "/opt/synthetic/cursor-agent/bin/agent"
+model = "auto"                 # per project; never changed automatically
+working_directory = "."        # relative to this file
+mode = "ask"                   # read-only modes only: "ask" or "plan"
+sandbox = "enabled"
+output_format = "json"         # "stream-json" is planned, not supported
+timeout_seconds = 120          # the engine limit always wins when it is lower
+max_stdout_bytes = 1048576
+max_stderr_bytes = 65536
+session_persistence = "none"   # never --resume or --continue
+
+[cursor.tools]
+allowed = []                   # must be empty: no verified per-tool restriction exists
+mcp = "deny"                   # never --approve-mcps
+
+[cursor.environment]
+passthrough = ["HOME", "PATH", "LANG"]   # names only; values are never stored

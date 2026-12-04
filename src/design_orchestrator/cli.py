@@ -14,7 +14,10 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from . import __version__
+from .adapters.cursor import BlockedProcessRunner, CursorAdapter, CursorConfigError, load_cursor_config
+from .adapters.cursor.diagnostics import diagnose
 from .adapters.mock import MockAdapter
+from .adapters.process import SubprocessRunner
 from .adapters.registry import AdapterRegistry
 from .contracts.enums import ErrorCode, TaskState
 from .contracts.models import ErrorDetail, TaskResult
@@ -135,12 +138,35 @@ def _cmd_run(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) 
 
     registry = AdapterRegistry()
     registry.register(MockAdapter())
+    if args.adapter_config:
+        try:
+            cursor_config = load_cursor_config(Path(args.adapter_config))
+        except CursorConfigError as exc:
+            _diag("Cursor adapter configuration is invalid; nothing was executed", err)
+            _emit({"errors": _errors(exc.errors)}, out)
+            return EXIT_INVALID_INPUT
+        # Real execution stays blocked: the runner never starts a process (SECURITY.md).
+        registry.register(CursorAdapter(cursor_config, BlockedProcessRunner()))
+        _diag("Cursor adapter registered with real execution BLOCKED", err)
     engine = Engine(config, registry, approvals, FileEvidenceStore(config.evidence_root))
     result = engine.submit(document)
     _emit(result.to_dict(), out)
     if result.evidence_ref:
         _diag(f"evidence: {result.evidence_ref}", err)
     return _exit_for(result)
+
+
+def _cmd_cursor_doctor(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
+    try:
+        cursor_config = load_cursor_config(Path(args.adapter_config))
+    except CursorConfigError as exc:
+        _diag("Cursor adapter configuration is invalid", err)
+        _emit({"adapter": "cursor", "ok": False, "errors": _errors(exc.errors)}, out)
+        return EXIT_INVALID_INPUT
+    _diag("running local --version and --help only; no inference, no authentication", err)
+    report = diagnose(cursor_config, SubprocessRunner())
+    _emit(report.to_dict(), out)
+    return EXIT_OK if report.ok else EXIT_FAILED
 
 
 def _load_approvals(source: str, provider: InMemoryApprovalProvider, stdin: TextIO) -> None:
@@ -182,7 +208,8 @@ def _optional_path(value: str | None) -> Path | None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="design-orchestrator",
-        description="Deterministic, agent-agnostic task engine (phase 1: simulated adapter only).",
+        description="Deterministic, agent-agnostic task engine (simulated adapter; Cursor CLI adapter "
+        "registered only on request, with real execution blocked).",
         epilog="Exit codes: 0 ok, 1 internal error, 2 usage, 3 invalid input, 4 blocked, "
         "5 failed, 6 requires review.",
     )
@@ -198,12 +225,24 @@ def build_parser() -> argparse.ArgumentParser:
     validate_config.add_argument("--global-config", help="optional global configuration (TOML)")
     validate_config.set_defaults(handler=_cmd_validate_config)
 
-    run = commands.add_parser("run", help="run a task with the simulated MockAdapter")
+    run = commands.add_parser("run", help="run a task through the engine")
     run.add_argument("task", nargs="?", default="-", help="task JSON file, or - for stdin")
     run.add_argument("--config", required=True, help="project configuration (TOML)")
     run.add_argument("--global-config", help="optional global configuration (TOML)")
     run.add_argument("--approvals", help="JSON array of SIMULATED approvals")
+    run.add_argument(
+        "--adapter-config",
+        help="Cursor adapter configuration (TOML); registers the 'cursor' adapter with real "
+        "execution blocked",
+    )
     run.set_defaults(handler=_cmd_run)
+
+    doctor = commands.add_parser(
+        "cursor-doctor",
+        help="diagnose the Cursor CLI installation (runs only --version and --help)",
+    )
+    doctor.add_argument("--adapter-config", required=True, help="Cursor adapter configuration (TOML)")
+    doctor.set_defaults(handler=_cmd_cursor_doctor)
     return parser
 
 
