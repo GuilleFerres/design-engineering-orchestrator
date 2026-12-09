@@ -24,7 +24,7 @@ def test_defaults_exclude_destructive_and_follow_the_project():
 
 
 def test_example_limits_load_for_the_demo_project():
-    config = load_config(DOCS_CONFIG)
+    config = load_config(DOCS_CONFIG, known_catalogs=())
     limits = load_limits(DOCS_LIMITS, config)
     assert limits.max_tasks == 5 and limits.max_steps == 10 and limits.approval_ttl_seconds == 900
     assert limits.resource_allowed(Resource("document", "doc-intro"))

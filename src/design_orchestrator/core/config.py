@@ -115,7 +115,8 @@ def merge(
     global_config: GlobalConfig,
     base_dir: Path,
     catalogs: CatalogResolver | None = None,
-    known_catalogs: Iterable[ToolCatalog] = (),
+    *,
+    known_catalogs: Iterable[ToolCatalog],
 ) -> EffectiveConfig:
     """Apply precedence rules, the no-silent-widening rule, and the tool catalog restriction."""
     names = lambda ops: ", ".join(sorted(op.value for op in ops))  # noqa: E731
@@ -189,14 +190,15 @@ def load_config(
     *,
     environ: Mapping[str, str] | None = None,
     catalogs: CatalogResolver | None = None,
-    known_catalogs: Iterable[ToolCatalog] = (),
+    known_catalogs: Iterable[ToolCatalog],
 ) -> EffectiveConfig:
     """Load and merge the global and project layers into the configuration the engine enforces.
 
     ``catalogs`` resolves the tool catalog a project names; without it, naming one is invalid.
     ``known_catalogs`` are all reviewed catalogs; their resource types are denied in projects that
-    do not configure the owning catalog.
+    do not configure the owning catalog. It has no default on purpose: a caller that forgets it
+    would silently skip that rule, so it must pass the catalogs (or ``()``) explicitly.
     """
     global_config = load_global_config(global_path, environ=environ)
     project = parse_project_config(read_toml(project_path))
-    return merge(project, global_config, project_path.parent, catalogs, known_catalogs)
+    return merge(project, global_config, project_path.parent, catalogs, known_catalogs=known_catalogs)

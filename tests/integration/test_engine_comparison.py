@@ -114,3 +114,11 @@ def test_1_0_tasks_keep_1_0_evidence_without_trace(tmp_path, document):
     result, evidence = run(tmp_path, MockAdapter(), document)
     assert evidence["contract_version"] == "1.0" and "trace" not in evidence
     assert result.status is TaskState.COMPLETED
+
+
+def test_mismatch_with_a_negative_verified_adds_no_notice(tmp_path):
+    # ADR-021: the notice explains a claim of 'verified: true' that the comparison contradicts.
+    result, evidence = run(tmp_path, ObservingAdapter({"document:doc-1": {"text": "hullo"}}, verified=False))
+    assert (result.status, result.verification_status) == (TaskState.REQUIRES_REVIEW, VerificationStatus.FAILED)
+    assert codes(result) == []
+    assert evidence["trace"]["comparison"] == "MISMATCHED"

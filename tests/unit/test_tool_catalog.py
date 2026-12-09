@@ -119,7 +119,7 @@ operations = ["READ"]
 def load(tmp_path, tools, *, ops='["READ", "VERIFY"]', widen="[]", version="1.1"):
     path = tmp_path / "project.toml"
     path.write_text(PROJECT.format(version=version, ops=ops, widen=widen, tools=tools), encoding="utf-8")
-    return load_config(path, environ={"HOME": "/home/synthetic"}, catalogs={"demo-tools": catalog()}.get)
+    return load_config(path, environ={"HOME": "/home/synthetic"}, catalogs={"demo-tools": catalog()}.get, known_catalogs=())
 
 
 def test_project_can_allow_a_subset_of_the_catalog(tmp_path):
@@ -265,3 +265,11 @@ def test_known_catalogs_reach_the_effective_config(tmp_path):
     path = tmp_path / "project.toml"
     loaded = load_config(path, environ={"HOME": "/home/synthetic"}, known_catalogs=(catalog(),))
     assert loaded.known_catalogs == (catalog(),)
+
+
+def test_known_catalogs_must_be_given_explicitly(tmp_path):
+    # Review finding R1-001: no silent fail-open default; callers must state the catalogs they know.
+    path = tmp_path / "project.toml"
+    path.write_text(PROJECT.format(version="1.0", ops='["READ"]', widen="[]", tools=""), encoding="utf-8")
+    with pytest.raises(TypeError):
+        load_config(path, environ={"HOME": "/home/synthetic"})

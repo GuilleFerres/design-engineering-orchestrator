@@ -28,6 +28,9 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 ### Cambiado (fase 4)
 
 - Una tarea `"1.1"` ya no se rechaza con `UNSUPPORTED_CONTRACT_VERSION` (ADR-021).
+- `core.config.load_config` y `merge` exigen `known_catalogs` de forma explícita (sin valor por
+  defecto), para que ningún llamador omita sin querer la denegación de tipos de recurso de catálogo.
+- El aviso `VERIFICATION_REQUIRED` por discrepancia solo se añade si el ejecutor afirma `verified: true`.
 
 ### Documentación (cierre de fases, 2026-12-09)
 

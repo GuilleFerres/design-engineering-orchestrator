@@ -349,7 +349,8 @@ class Engine:
                 run.verification = VerificationStatus.VERIFIED
                 return S.COMPLETED
             run.verification = VerificationStatus.FAILED
-            if not matched:
+            if raw["verified"] and not matched:
+                # The executor's claim is contradicted by what it re-read (ADR-021).
                 run.fail(
                     _error(
                         ErrorCode.VERIFICATION_REQUIRED,
