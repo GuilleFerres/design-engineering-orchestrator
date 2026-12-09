@@ -9,7 +9,7 @@
 | [ADR-005](ADR-005-secure-by-default.md) | Seguridad, aprobación y aislamiento por defecto | Aceptado |
 | [ADR-006](ADR-006-data-formats.md) | Formatos de datos | Aceptado |
 | [ADR-007](ADR-007-jsonschema-dependency.md) | `jsonschema` como dependencia de ejecución | Aceptado |
-| [ADR-008](ADR-008-contract-versioning.md) | Versionado de contratos | Aceptado |
+| [ADR-008](ADR-008-contract-versioning.md) | Versionado de contratos | Aceptado; sustituido en parte por ADR-021 |
 | [ADR-009](ADR-009-evidence-and-observability.md) | Evidencias y observabilidad | Aceptado |
 | [ADR-010](ADR-010-policy-approvals-lifecycle.md) | Política, aprobaciones y ciclo de vida de las tareas | Aceptado |
 | [ADR-011](ADR-011-external-process-executors.md) | Integración de ejecutores mediante procesos externos | Aceptado |
@@ -21,6 +21,9 @@
 | [ADR-017](ADR-017-claude-code-integration-mechanism.md) | Mecanismo de integración con Claude Code | Aceptado |
 | [ADR-018](ADR-018-plans-limits-and-approval-requests.md) | Planes, límites de orquestación y solicitudes de aprobación | Aceptado |
 | [ADR-019](ADR-019-reliable-orchestration-state.md) | Estado de orquestación fiable: intentos con registro previo, cerrojos del sistema y registros atómicos | Aceptado |
+| [ADR-020](ADR-020-design-engineering-workflows.md) | Workflows de Design Engineering | Aceptado |
+| [ADR-021](ADR-021-verification-by-comparison.md) | Verificación por comparación y versión menor por contrato | Aceptado |
+| [ADR-022](ADR-022-resource-types-and-tool-catalog.md) | Tipos de recurso de Figma y catálogo de herramientas | Aceptado |
 
 ## Reglas
 
