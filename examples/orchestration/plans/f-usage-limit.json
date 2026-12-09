@@ -1,0 +1,65 @@
+{
+  "contract_version": "1.0",
+  "plan_id": "plan-f-usage-limit",
+  "project_id": "demo-docs",
+  "objective": "Read two synthetic documents while the executor quota is exhausted.",
+  "created_at": "2026-12-01T09:00:00Z",
+  "steps": [
+    {
+      "step_id": "s1",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "f-read-intro",
+        "project_id": "demo-docs",
+        "operation": "READ",
+        "objective": "Read doc-intro.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-intro"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z",
+        "parameters": {
+          "mock_scenario": "usage_limit"
+        }
+      },
+      "depends_on": [],
+      "expected_result": "Content of doc-intro.",
+      "success_criteria": [
+        "COMPLETED"
+      ],
+      "requires_approval": false
+    },
+    {
+      "step_id": "s2",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "f-read-guide",
+        "project_id": "demo-docs",
+        "operation": "READ",
+        "objective": "Read doc-guide.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-guide"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [
+        "s1"
+      ],
+      "expected_result": "Content of doc-guide.",
+      "success_criteria": [
+        "COMPLETED"
+      ],
+      "requires_approval": false
+    }
+  ],
+  "stop_conditions": [
+    "Stop if any step does not complete."
+  ]
+}

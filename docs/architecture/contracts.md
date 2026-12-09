@@ -16,6 +16,7 @@ rechazan campos desconocidos.
 | ErrorDetail | `error-detail.schema.json` | `ErrorDetail` | Motor | Implementado |
 | AgentCapabilities | `agent-capabilities.schema.json` | `AgentCapabilities` | Adaptador | Implementado |
 | AdapterResponse | `adapter-response.schema.json` | — (dato no confiable) | Adaptador → motor | Implementado |
+| Plan | `plan.schema.json` | `Plan` (`orchestration/plan.py`) | Orquestador | Implementado (fase 3, ADR-018); no concede permisos |
 
 Las definiciones compartidas (identificadores, operación, recurso, fecha, código de error) están en
 `common.schema.json`. Las pruebas `tests/unit/test_schema_consistency.py` comprueban que esquemas,

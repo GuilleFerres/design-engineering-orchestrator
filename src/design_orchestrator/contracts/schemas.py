@@ -36,6 +36,7 @@ SCHEMA_NAMES = (
     "evidence",
     "project-config",
     "global-config",
+    "plan",
 )
 
 MAX_REPORTED_ERRORS = 20

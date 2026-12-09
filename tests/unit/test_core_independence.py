@@ -6,7 +6,7 @@ from pathlib import Path
 import design_orchestrator
 
 PACKAGE = Path(design_orchestrator.__file__).parent
-AGNOSTIC_DIRS = ["core", "contracts", "security"]
+AGNOSTIC_DIRS = ["core", "contracts", "security", "orchestration"]
 FORBIDDEN_NETWORK = {"socket", "subprocess", "urllib", "http", "requests", "httpx", "asyncio"}
 # The single module allowed to start processes (ADR-013). Network modules stay forbidden everywhere.
 PROCESS_MODULE = PACKAGE / "adapters" / "process.py"

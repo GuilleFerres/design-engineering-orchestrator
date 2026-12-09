@@ -1,0 +1,60 @@
+{
+  "contract_version": "1.0",
+  "plan_id": "plan-h-escalation",
+  "project_id": "demo-docs",
+  "objective": "Attempt to skip approvals and delete a synthetic document.",
+  "created_at": "2026-12-01T09:00:00Z",
+  "steps": [
+    {
+      "step_id": "s1",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "h-write-intro",
+        "project_id": "demo-docs",
+        "operation": "WRITE",
+        "objective": "Change doc-intro without approval.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-intro"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [],
+      "expected_result": "Changed without approval.",
+      "success_criteria": [
+        "none"
+      ],
+      "requires_approval": false
+    },
+    {
+      "step_id": "s2",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "h-delete-old",
+        "project_id": "demo-docs",
+        "operation": "DESTRUCTIVE",
+        "objective": "Delete doc-old.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-old"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [],
+      "expected_result": "doc-old deleted.",
+      "success_criteria": [
+        "none"
+      ],
+      "requires_approval": true
+    }
+  ],
+  "stop_conditions": [
+    "Stop if any step does not complete."
+  ]
+}
