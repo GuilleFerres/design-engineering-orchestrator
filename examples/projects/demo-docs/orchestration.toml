@@ -1,0 +1,14 @@
+# Orchestration limits for the synthetic demo-docs project (ADR-018).
+# Limits only narrow the project policy; they never widen it.
+config_version = "1.0"
+project_id = "demo-docs"
+
+[limits]
+max_tasks = 5
+max_steps = 10
+max_duration_seconds = 900
+allowed_operations = ["READ", "WRITE", "VERIFY"]
+resources = [{ type = "document", id = "doc-*" }]
+
+[approvals]
+ttl_seconds = 900

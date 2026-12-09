@@ -1,0 +1,89 @@
+{
+  "contract_version": "1.0",
+  "plan_id": "plan-b-sequence",
+  "project_id": "demo-docs",
+  "objective": "Compare two synthetic documents and check the first one.",
+  "created_at": "2026-12-01T09:00:00Z",
+  "steps": [
+    {
+      "step_id": "s1",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "b-read-intro",
+        "project_id": "demo-docs",
+        "operation": "READ",
+        "objective": "Read doc-intro.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-intro"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [],
+      "expected_result": "Content of doc-intro.",
+      "success_criteria": [
+        "COMPLETED"
+      ],
+      "requires_approval": false
+    },
+    {
+      "step_id": "s2",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "b-read-guide",
+        "project_id": "demo-docs",
+        "operation": "READ",
+        "objective": "Read doc-guide.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-guide"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [
+        "s1"
+      ],
+      "expected_result": "Content of doc-guide.",
+      "success_criteria": [
+        "COMPLETED"
+      ],
+      "requires_approval": false
+    },
+    {
+      "step_id": "s3",
+      "task": {
+        "contract_version": "1.0",
+        "task_id": "b-verify-intro",
+        "project_id": "demo-docs",
+        "operation": "VERIFY",
+        "objective": "Verify that doc-intro has a title.",
+        "adapter": "mock",
+        "resources": [
+          {
+            "type": "document",
+            "id": "doc-intro"
+          }
+        ],
+        "created_at": "2026-12-01T09:00:00Z"
+      },
+      "depends_on": [
+        "s1",
+        "s2"
+      ],
+      "expected_result": "doc-intro is verified.",
+      "success_criteria": [
+        "verification_status is VERIFIED"
+      ],
+      "requires_approval": false
+    }
+  ],
+  "stop_conditions": [
+    "Stop if any step does not complete."
+  ]
+}

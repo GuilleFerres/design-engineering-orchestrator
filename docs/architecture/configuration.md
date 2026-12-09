@@ -47,3 +47,10 @@ Se rechazan las claves desconocidas, los tipos incorrectos, los valores fuera de
 versiones de contrato no soportadas (`INVALID_CONFIG` o `UNSUPPORTED_CONTRACT_VERSION`).
 
 Ejemplos sintéticos: `examples/global/global.toml`, `examples/projects/*/design-orchestrator.toml`.
+
+## Configuración del proveedor
+
+La configuración específica de un ejecutor no forma parte de estos archivos (ADR-016). Cursor CLI
+usa su propio `cursor.toml`, validado por el adaptador y pasado con `--adapter-config`; ver
+[docs/adapters/cursor.md](../adapters/cursor.md#configuración). La precedencia global/proyecto
+todavía no se aplica a la configuración del proveedor (fase 6).

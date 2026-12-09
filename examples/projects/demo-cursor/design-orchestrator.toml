@@ -1,0 +1,16 @@
+# Synthetic project that delegates read-only tasks to the Cursor CLI adapter.
+# Real execution is BLOCKED in phase 2: runs fail with [cursor.real_execution_blocked].
+contract_version = "1.0"
+project_id = "demo-cursor"
+
+[execution]
+adapter = "cursor"
+timeout_seconds = 120
+
+[policy]
+allowed_operations = ["READ", "VERIFY"]
+
+[[policy.resources]]
+type = "document"
+id = "guide-*"
+operations = ["READ", "VERIFY"]

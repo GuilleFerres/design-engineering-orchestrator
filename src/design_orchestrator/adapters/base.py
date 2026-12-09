@@ -8,8 +8,14 @@ from typing import Any, Protocol, runtime_checkable
 from ..contracts.enums import ErrorCode
 from ..contracts.models import AgentCapabilities, ExecutionContext, Task
 
+# INVALID_RESULT lets an adapter reject executor output it cannot trust (ADR-014).
 ADAPTER_ERROR_CODES = frozenset(
-    {ErrorCode.EXECUTION_FAILED, ErrorCode.EXECUTION_TIMEOUT, ErrorCode.USAGE_LIMIT}
+    {
+        ErrorCode.EXECUTION_FAILED,
+        ErrorCode.EXECUTION_TIMEOUT,
+        ErrorCode.USAGE_LIMIT,
+        ErrorCode.INVALID_RESULT,
+    }
 )
 
 

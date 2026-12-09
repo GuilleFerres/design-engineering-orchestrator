@@ -12,6 +12,15 @@
 | [ADR-008](ADR-008-contract-versioning.md) | Versionado de contratos | Aceptado |
 | [ADR-009](ADR-009-evidence-and-observability.md) | Evidencias y observabilidad | Aceptado |
 | [ADR-010](ADR-010-policy-approvals-lifecycle.md) | Política, aprobaciones y ciclo de vida de las tareas | Aceptado |
+| [ADR-011](ADR-011-external-process-executors.md) | Integración de ejecutores mediante procesos externos | Aceptado |
+| [ADR-012](ADR-012-cursor-cli-version-compatibility.md) | Compatibilidad entre versiones de Cursor CLI | Aceptado |
+| [ADR-013](ADR-013-process-timeouts-cancellation-limits.md) | Timeouts, cancelaciones y límites de salida | Aceptado |
+| [ADR-014](ADR-014-cursor-permissions-and-isolation.md) | Permisos y aislamiento del ejecutor Cursor | Aceptado |
+| [ADR-015](ADR-015-cursor-communication-format.md) | Formato de comunicación con Cursor | Aceptado |
+| [ADR-016](ADR-016-provider-configuration.md) | Separación entre configuración del proveedor y configuración genérica | Aceptado |
+| [ADR-017](ADR-017-claude-code-integration-mechanism.md) | Mecanismo de integración con Claude Code | Aceptado |
+| [ADR-018](ADR-018-plans-limits-and-approval-requests.md) | Planes, límites de orquestación y solicitudes de aprobación | Aceptado |
+| [ADR-019](ADR-019-reliable-orchestration-state.md) | Estado de orquestación fiable: intentos con registro previo, cerrojos del sistema y registros atómicos | Aceptado |
 
 ## Reglas
 

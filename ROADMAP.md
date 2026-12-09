@@ -1,16 +1,38 @@
 # Roadmap
 
 Cada fase termina con una revisión. **Una fase solo comienza cuando se han cumplido y revisado los
-criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión).
+criterios de cierre técnico de la anterior.** Fase actual: **fase 3, en revisión** (desarrollada y
+probada solo con simulaciones). La fase 2 está cerrada técnicamente; la fase 1 sigue **en revisión**
+hasta confirmar la primera ejecución de GitHub Actions (PR #2), y las fases siguientes se desarrollan
+sobre ella por decisión expresa.
+
+## Cierre técnico y habilitación operativa
+
+Algunos criterios de una fase solo pueden cumplirse con capacidades de una fase posterior: el
+adaptador de Cursor CLI (fase 2) no puede ejecutarse de verdad sin el aislamiento de la fase 5, y la
+fase 5 depende de las fases 1 a 4. Para evitar esa dependencia circular, cada fase distingue:
+
+| Concepto | Significado | Cómo se demuestra |
+|---|---|---|
+| **Cierre técnico** | La funcionalidad existe, cumple sus contratos y es segura por defecto | Pruebas automatizadas, simulaciones y procesos locales controlados |
+| **Habilitación operativa** | La funcionalidad se usa con ejecutores, cuentas o datos reales | Aislamiento efectivo, comprobaciones controladas y **aprobación humana previa** |
+
+Los criterios de habilitación operativa que se trasladan a otra fase **no se dan por cumplidos**: se
+mantienen como pendientes en la fase de origen y se asignan explícitamente a la fase que los resuelve.
+
+- Fase 2: validada técnicamente mediante simulaciones; su habilitación operativa pasa a la fase 5.
+- Fases 3 y 4: pueden desarrollarse y cerrarse técnicamente mediante simulaciones.
+- Fase 5: aislamiento efectivo, comprobación controlada del JSON real de Cursor y habilitación
+  operativa, siempre con aprobación humana previa.
 
 | Fase | Nombre | Depende de | Estado |
 |---|---|---|---|
 | 0 | Fundamentos del proyecto | — | Completada (PR #1) |
-| 1 | Core y contratos | 0 | En revisión |
-| 2 | Adaptador Cursor CLI | 1 | Planificada |
-| 3 | Integración con Claude Code | 1, 2 | Planificada |
-| 4 | Integración con Figma MCP | 2, 3 | Planificada |
-| 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada |
+| 1 | Core y contratos | 0 | En revisión (pendiente de la primera ejecución de GitHub Actions) |
+| 2 | Adaptador Cursor CLI | 1 | Cerrada técnicamente (simulaciones); habilitación operativa pendiente (fase 5) |
+| 3 | Integración con Claude Code | 1, 2 | En revisión; prueba manual con Claude Code hecha (2026-12-09); separación de privilegios pendiente |
+| 4 | Integración con Figma MCP | 2, 3 | Planificada (desarrollo con simulaciones) |
+| 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada (incluye la habilitación operativa de Cursor CLI) |
 | 6 | Configuración multiproyecto e instalación | 1, 5 | Planificada |
 | 7 | Integración con Design Engineering Skills | 3, 6 | Planificada |
 | 8 | Distribución y estabilidad | 1–7 | Planificada |
@@ -55,17 +77,28 @@ criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión
 
 ## Fase 2 — Adaptador Cursor CLI
 
-- **Objetivo:** ejecutar tareas del motor mediante Cursor CLI como primer ejecutor real.
-- **Entregables:** adaptador de Cursor CLI que implemente la interfaz de la fase 1; invocación de
-  procesos con tiempos límite y salida acotada; análisis de la salida del ejecutor como dato no
-  confiable; pruebas de contrato con fixtures grabados; documentación del adaptador.
+- **Objetivo:** integrar Cursor CLI como primer ejecutor externo, validado técnicamente mediante
+  simulaciones; su uso real queda para la habilitación operativa de la fase 5.
+- **Entregables:** adaptador de Cursor CLI que implemente la interfaz de la fase 1 (`READ` y
+  `VERIFY`); `ProcessRunner` con tiempos límite, cancelación y salida acotada; análisis de la salida
+  del ejecutor como dato no confiable; configuración del proveedor; diagnóstico `cursor-doctor`;
+  pruebas con fixtures **sintéticos** y procesos locales; documentación del adaptador; ADR-011 a ADR-016.
 - **Dependencias:** interfaz y contratos de la fase 1.
-- **Límites:** sin escrituras en Figma; las pruebas nunca llaman a modelos de IA reales (solo fixtures grabados o simulaciones).
-- **Criterios de aceptación:**
-  - [ ] El adaptador supera el conjunto compartido de pruebas de contrato de adaptadores.
-  - [ ] La salida del ejecutor malformada, demasiado grande o con apariencia de instrucciones se rechaza o se pone en cuarentena (probado).
-  - [ ] Si falta Cursor CLI o sus credenciales, falla de forma segura con un error claro.
-  - [ ] El core no cambia, salvo para el registro del adaptador.
+- **Límites:** sin escrituras en Figma; las pruebas nunca llaman a modelos de IA reales (solo
+  fixtures sintéticos o simulaciones); **ejecución real bloqueada** hasta disponer de aislamiento (ADR-014).
+- **Estado:** cerrada técnicamente. Evidencias: 426 pruebas superadas (16 de regresión añadidas en la revisión DEO-003-R, tras reproducir y corregir cinco defectos); `cursor-doctor` contra Cursor CLI 2026.12.02-8b70b6c con `ok=true` (solo `--version` y `--help`); autenticación no comprobada; sin inferencia real; ejecución real bloqueada.
+- **Criterios de cierre técnico:**
+  - [x] El adaptador supera las pruebas de contrato de adaptadores (protocolo, registro, capacidades, respuesta validada por el motor).
+  - [x] La salida del ejecutor malformada, demasiado grande o con apariencia de instrucciones se rechaza o se pone en cuarentena (probado).
+  - [x] Si falta Cursor CLI, falla de forma segura con un error claro (`[cursor.not_installed]`, probado).
+  - [x] El core no cambia, salvo para el registro del adaptador: `core/` no se modifica; único cambio de contrato, `AdapterError` admite `INVALID_RESULT` (ADR-014).
+  - [x] La ejecución real permanece bloqueada y ninguna tarea, opción de CLI ni configuración puede activarla (probado).
+- **Criterios de habilitación operativa (pendientes; se resuelven en la fase 5):**
+  - [ ] Forma real del JSON de `--print --output-format json` verificada en una ejecución controlada y aprobada.
+  - [ ] Falta de credenciales comprobada con un error real (hoy solo se clasifica con fixtures sintéticos).
+  - [ ] Comportamiento real de `--mode ask`/`plan`, `--sandbox enabled` y de los servidores MCP configurados verificado (hoy solo consta en `--help`).
+  - [ ] Autenticación comprobada sin exponer datos de la cuenta.
+  - [ ] Ejecución real habilitada mediante un ADR que sustituya la decisión 1 de ADR-014.
 
 ## Fase 3 — Integración con Claude Code
 
@@ -75,10 +108,28 @@ criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión
   traspaso de aprobaciones a la persona; ejemplo de extremo a extremo con el adaptador simulado.
 - **Dependencias:** fases 1 y 2.
 - **Límites:** el orquestador no puede saltarse la política del motor; todavía sin escrituras en Figma.
-- **Criterios de aceptación:**
-  - [ ] Claude Code puede enviar una tarea, recibir un resultado y consultar la evidencia sin acceso directo al ejecutor.
-  - [ ] Las operaciones que requieren aprobación quedan en pausa hasta que se registra una decisión humana.
-  - [ ] Una prueba de aceptación cubre el flujo con simulaciones.
+  Se desarrolla y se cierra técnicamente con simulaciones (`MockAdapter` y `CursorAdapter` con
+  fixtures); no requiere la ejecución real de Cursor CLI.
+- **Entregado (DEO-004):** ADR-017 (skill + CLI; sin servidor MCP ni SDK) y ADR-018 (planes, límites
+  y solicitudes de aprobación); skill `skills/design-orchestrator/` con instalación manual; comandos
+  genéricos `capabilities`, `validate-plan`, `run-step`, `plan-status`, `request-approval`,
+  `decide-approval` y `show-evidence`; ejemplos sintéticos A–H en `examples/orchestration/`.
+- **Revisión de fiabilidad (DEO-004-R):** ADR-019. Corregido: intención registrada antes del
+  despacho (sin reenvíos tras una caída; `outcome_unknown` recuperable solo por `VERIFY` o por una
+  persona), cerrojo `flock` (sin cerrojos huérfanos), registros atómicos y validados
+  (`state_corrupt`), errores JSON normalizados en los siete comandos, decisiones incoherentes con su
+  solicitud rechazadas y solicitudes ligadas a sus límites. Guía de prueba manual reescrita.
+- **Criterios de cierre técnico:**
+  - [x] Un orquestador puede enviar una tarea, recibir un resultado y consultar la evidencia sin acceso directo al ejecutor (comprobado con la CLI y simulaciones).
+  - [x] Las operaciones que requieren aprobación quedan en pausa (`BLOCKED` sin ejecutar) hasta que se registra una decisión humana; después, el mismo paso se recupera.
+  - [x] Una prueba de aceptación cubre el flujo con simulaciones (`tests/acceptance/test_phase3.py`, ejemplos A–H).
+  - [x] Prueba manual de la skill en una sesión real de Claude Code, con `MockAdapter` (2026-12-09; `docs/orchestration/skill-installation.md`).
+- **Pendiente (no se da por cumplido):**
+  - [ ] Aprobación con identidad y separación de privilegios efectiva: el orquestador puede hoy llegar a los mismos archivos y comandos que la persona (fase 5).
+  - [ ] Escrituras reales: bloqueadas hasta la separación de privilegios (fase 5).
+  - [ ] Resolución de intentos de resultado desconocido sin intervención humana (ejecutores
+    idempotentes o con consulta de estado; fase 5). Hoy solo se garantiza como máximo un despacho
+    por paso.
 
 ## Fase 4 — Integración con Figma MCP
 
@@ -88,7 +139,8 @@ criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión
   operación; pruebas basadas en fixtures.
 - **Dependencias:** fases 2 y 3.
 - **Límites:** las pruebas nunca acceden a archivos reales de Figma; el uso con archivos reales solo
-  se produce en proyectos consumidores, con configuración y aprobación explícitas.
+  se produce en proyectos consumidores, con configuración y aprobación explícitas. El cierre técnico
+  se hace con simulaciones; el uso real depende de la habilitación operativa de la fase 5.
 - **Criterios de aceptación:**
   - [ ] Los workflows de lectura se ejecutan sin permiso de escritura.
   - [ ] Los workflows de escritura requieren aprobación y se verifican releyendo el resultado; no hay reintentos sin verificación.
@@ -100,13 +152,16 @@ criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión
 - **Entregables:** modelo de amenazas; mecanismo de aislamiento de ejecutores (ADR); gestión de
   credenciales solo mediante variables de entorno o almacenes de secretos; ocultación completa de
   secretos; política de retención de evidencias; log de auditoría; separación de datos personales y
-  corporativos en la configuración y las evidencias.
+  corporativos en la configuración y las evidencias; **habilitación operativa de Cursor CLI** (los
+  criterios pendientes de la fase 2), previa aprobación humana.
 - **Dependencias:** fases 1 a 4.
 - **Límites:** sin nuevas funcionalidades de producto.
 - **Criterios de aceptación:**
   - [ ] Modelo de amenazas revisado; cada amenaza se asocia a un control o a un riesgo aceptado.
   - [ ] Las pruebas de fuga de secretos cubren logs, evidencias y mensajes de error.
   - [ ] Los ejecutores se ejecutan con el mínimo privilegio en el mecanismo de aislamiento elegido.
+  - [ ] El JSON real de Cursor CLI se comprueba en una ejecución controlada, dentro del aislamiento y con aprobación humana previa; parser y fixtures se actualizan con capturas reales marcadas como tales.
+  - [ ] Los criterios de habilitación operativa de la fase 2 se cumplen y la ejecución real se habilita mediante un ADR, con aprobación humana.
 
 ## Fase 6 — Configuración multiproyecto e instalación
 

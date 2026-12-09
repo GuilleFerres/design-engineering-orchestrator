@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Truncated JSON envelope.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"duration_ms\": 1234,",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "INVALID_RESULT",
+    "failure": "invalid_json"
+  }
+}

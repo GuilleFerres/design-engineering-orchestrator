@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "description": "Successful READ: envelope with nested JSON result.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"duration_ms\": 1234, \"duration_api_ms\": 1200, \"result\": \"{\\\"schema\\\": \\\"design-orchestrator.cursor-result/v1\\\", \\\"task_id\\\": \\\"{{task_id}}\\\", \\\"run_id\\\": \\\"{{run_id}}\\\", \\\"status\\\": \\\"succeeded\\\", \\\"summary\\\": \\\"The document has three sections.\\\", \\\"findings\\\": [\\\"Section 2 has no heading.\\\"]}\", \"session_id\": \"00000000-0000-0000-0000-000000000000\", \"request_id\": \"synthetic-request\"}",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "outcome": "SUCCEEDED"
+  }
+}

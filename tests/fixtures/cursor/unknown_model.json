@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Requested model unavailable.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Error: Model 'synthetic-model-x' not found or not available for this account.",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "EXECUTION_FAILED",
+    "failure": "model_unavailable"
+  }
+}

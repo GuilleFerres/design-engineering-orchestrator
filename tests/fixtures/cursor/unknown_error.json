@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Non-zero exit with unrecognized text.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 3,
+  "stdout": "",
+  "stderr": "Error: something unexpected happened (synthetic)",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "EXECUTION_FAILED",
+    "failure": "process_failed"
+  }
+}

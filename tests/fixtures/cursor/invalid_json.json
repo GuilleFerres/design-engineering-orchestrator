@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "stdout is not JSON.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "Thinking...\nHere is the answer: done",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "INVALID_RESULT",
+    "failure": "invalid_json"
+  }
+}

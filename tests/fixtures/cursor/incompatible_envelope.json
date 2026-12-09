@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "description": "Valid JSON but not the supported envelope shape.",
+  "operation": "READ",
+  "process_outcome": "EXITED",
+  "returncode": 0,
+  "stdout": "{\"kind\": \"answer\", \"text\": \"done\"}",
+  "stderr": "",
+  "stdout_exceeded": false,
+  "expected": {
+    "code": "INVALID_RESULT",
+    "failure": "incompatible_format"
+  }
+}
