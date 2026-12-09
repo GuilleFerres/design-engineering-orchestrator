@@ -7,12 +7,16 @@ plan or reason: it validates, bounds, records, and delegates every task to the e
 
 from .limits import LimitsError, OrchestrationLimits, default_limits, load_limits
 from .plan import Plan, PlanStep, parse_plan
+from .runner import PlanCheck, PlanRunner, StepReport
 
 __all__ = [
     "LimitsError",
     "OrchestrationLimits",
     "Plan",
+    "PlanCheck",
+    "PlanRunner",
     "PlanStep",
+    "StepReport",
     "default_limits",
     "load_limits",
     "parse_plan",

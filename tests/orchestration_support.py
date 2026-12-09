@@ -7,12 +7,17 @@ from __future__ import annotations
 
 import copy
 import io
+import itertools
 import json
+from pathlib import Path
 from typing import Any
 
-from helpers import EXAMPLES
+from helpers import EXAMPLES, FakeClock, make_config
 
-from design_orchestrator.orchestration import parse_plan
+from design_orchestrator.adapters.mock import MockAdapter
+from design_orchestrator.adapters.registry import AdapterRegistry
+from design_orchestrator.orchestration import PlanRunner, default_limits, parse_plan
+from design_orchestrator.orchestration.limits import OrchestrationLimits
 
 PLANS = EXAMPLES / "orchestration" / "plans"
 DOCS_CONFIG = EXAMPLES / "projects" / "demo-docs" / "design-orchestrator.toml"
@@ -76,3 +81,24 @@ def parse(document: dict[str, Any]):
     parsed = parse_plan(copy.deepcopy(document))
     assert parsed.ok, parsed.errors
     return parsed.value
+
+
+class RunnerHarness:
+    """PlanRunner over the mock adapter, file evidence in tmp, and a fake clock."""
+
+    def __init__(self, tmp_path: Path, limits: OrchestrationLimits | None = None, adapter=None, config=None):
+        self.clock = FakeClock()
+        self.config = config or make_config(evidence_root=tmp_path / "evidence")
+        self.adapter = adapter or MockAdapter()
+        self.registry = AdapterRegistry()
+        self.registry.register(self.adapter)
+        self.limits = limits or default_limits(self.config)
+        counter = itertools.count(1)
+        self.runner = PlanRunner(
+            self.config,
+            self.registry,
+            self.limits,
+            clock=self.clock,
+            monotonic=self.clock.monotonic,
+            new_run_id=lambda: f"{next(counter):032x}",
+        )
