@@ -3,9 +3,10 @@
 Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutarse con
 `python -m design_orchestrator`.
 
-> **Fase 2:** `run` usa el adaptador simulado `MockAdapter` y, solo con `--adapter-config`, el
-> adaptador `cursor` con la **ejecución real bloqueada**. Las aprobaciones son simuladas. No ejecuta
-> agentes reales ni accede a la red.
+> **Fase 3:** `run` y `run-step` usan el adaptador simulado `MockAdapter` y, solo con
+> `--adapter-config`, el adaptador `cursor` con la **ejecución real bloqueada**. Las aprobaciones son
+> simuladas y locales. No ejecuta agentes reales ni accede a la red. Los comandos de orquestación son
+> genéricos (ADR-017, ADR-018); su uso desde Claude Code se describe en `docs/orchestration/`.
 
 ## Comandos
 
@@ -17,6 +18,17 @@ Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutars
 | `design-orchestrator validate-config PROYECTO.toml [--global-config GLOBAL.toml]` | Valida y combina la configuración y muestra la configuración efectiva |
 | `design-orchestrator run [ARCHIVO\|-] --config PROYECTO.toml [--global-config GLOBAL.toml] [--approvals APROBACIONES.json] [--adapter-config CURSOR.toml]` | Ejecuta una tarea; `--adapter-config` registra además el adaptador `cursor` (ejecución real bloqueada) |
 | `design-orchestrator cursor-doctor --adapter-config CURSOR.toml` | Diagnostica la instalación de Cursor CLI ejecutando solo `--version` y `--help` |
+| `design-orchestrator capabilities --config PROYECTO.toml [OPCIONES]` | Muestra proyecto, adaptadores (simulado o bloqueado), límites y raíz de evidencias. No escribe nada |
+| `design-orchestrator validate-plan [PLAN\|-] --config PROYECTO.toml [OPCIONES]` | Valida un plan y anticipa la autorización de cada paso. No ejecuta nada |
+| `design-orchestrator run-step PLAN --step ID --config PROYECTO.toml [OPCIONES]` | Envía un paso al motor; nunca reintenta un paso ya despachado |
+| `design-orchestrator plan-status PLAN --config PROYECTO.toml [OPCIONES]` | Intentos, aprobaciones y siguiente paso ejecutable. No escribe nada |
+| `design-orchestrator request-approval PLAN --step ID --config PROYECTO.toml [--requested-by NOMBRE] [OPCIONES]` | Registra una solicitud de aprobación para una persona. No concede nada |
+| `design-orchestrator decide-approval SOLICITUD (--approve\|--reject) --by NOMBRE --config PROYECTO.toml` | Una **persona**, en un terminal interactivo, registra su única decisión |
+| `design-orchestrator show-evidence RUN_ID --config PROYECTO.toml` | Muestra la evidencia de una ejecución del proyecto configurado |
+
+`OPCIONES` de orquestación: `--global-config GLOBAL.toml`, `--limits ORQUESTACION.toml` (límites;
+valores por defecto si se omite) y `--adapter-config CURSOR.toml`. `decide-approval` y
+`show-evidence` solo aceptan `--config` y `--global-config`.
 
 `-` (o no indicar archivo) lee de la entrada estándar. Las entradas mayores de 1 MiB se rechazan.
 La tarea y `--approvals` no pueden leerse ambas de la entrada estándar (código 2).
@@ -79,3 +91,59 @@ design-orchestrator run examples/tasks/write-document.json \
   --approvals examples/approvals/write-document.json
 # exit 6: REQUIRES_REVIEW, verification_status PENDING
 ```
+
+## Orquestación por planes (fase 3)
+
+Un plan (contrato `plan` 1.0) es una lista secuencial de tareas completas. No concede permisos:
+`run-step` envía cada tarea al motor, que la autoriza de nuevo. Guía completa:
+[docs/orchestration/README.md](orchestration/README.md).
+
+En zsh, escribe `${=C}` en lugar de `$C` para que se separen las opciones.
+
+```bash
+C="--config examples/projects/demo-docs/design-orchestrator.toml --limits examples/projects/demo-docs/orchestration.toml"
+design-orchestrator validate-plan examples/orchestration/plans/cd-write.json $C
+design-orchestrator run-step examples/orchestration/plans/cd-write.json --step s1 $C
+design-orchestrator run-step examples/orchestration/plans/cd-write.json --step s2 $C
+design-orchestrator request-approval examples/orchestration/plans/cd-write.json --step s2 $C
+```
+
+Una persona decide en su propio terminal:
+
+```bash
+design-orchestrator decide-approval <request_id> --approve --by "<nombre>" --config examples/projects/demo-docs/design-orchestrator.toml
+```
+
+Después:
+
+```bash
+design-orchestrator run-step examples/orchestration/plans/cd-write.json --step s2 $C
+design-orchestrator run-step examples/orchestration/plans/cd-write.json --step s3 $C
+```
+
+Resultados esperados, en orden: `validate-plan` sale con 0; `run-step s1`, con 0 y `next_action`
+`continue`; el primer `run-step s2`, con 4 y `request_approval`; tras la aprobación, `run-step s2`
+sale con 6 y `verify`; `run-step s3`, con 0 y `done`.
+
+Salida de `run-step`: `plan_id`, `step_id`, `submitted`, `attempt`, `next_action` (`continue`,
+`verify`, `request_approval`, `await_approval`, `stop`, `done`), `reason`, `review_required`,
+`approval_request_id`, `result` (el `TaskResult`, o `null` si no se envió) y `errors`.
+
+Códigos de salida de los comandos de orquestación:
+
+| Comando | 0 | 3 | 4 | otros |
+|---|---|---|---|---|
+| `capabilities`, `plan-status`, `show-evidence` | correcto | configuración, plan o identificador inválido o inexistente | — | — |
+| `validate-plan` | plan válido y autorizado | plan o configuración inválidos | algún paso no autorizado | — |
+| `run-step` | como `run` | plan o paso inválido | no enviado (límite, límites cambiados, dependencia, paso ya despachado, plan cambiado, rechazo, `record_failed` antes del despacho) o `BLOCKED` | 5 y 6 como `run`; 6 también para `outcome_unknown`, `state_corrupt` y `record_failed` tras el despacho; 1 para `state_unavailable` |
+| `request-approval` | solicitud registrada o existente | plan inválido, paso sin aprobación necesaria o nombre de solicitante no válido | plan no autorizado, `plan_changed` o `limits_changed` | — |
+| `decide-approval` | decisión registrada | solicitud inexistente | sin terminal interactivo, confirmación incorrecta, autoaprobación, caducada o ya decidida | — |
+
+Todos los comandos de orquestación responden a un estado ilegible con JSON (`reason`,
+`review_required`, `errors`) y sin trazas: `state_corrupt` (exit 6) si un registro está truncado o es
+incoherente, `state_unavailable` (exit 1) si no se puede leer o escribir, e `internal_error`
+(exit 1) ante cualquier otro fallo inesperado.
+
+Los registros de orquestación (planes, intentos, solicitudes y decisiones) se guardan bajo la raíz de
+evidencias del proyecto, se crean una sola vez y de forma atómica, y la intención de cada intento se
+registra antes del despacho (ADR-019).
