@@ -1,9 +1,10 @@
 # Roadmap
 
 Cada fase termina con una revisión. **Una fase solo comienza cuando se han cumplido y revisado los
-criterios de cierre técnico de la anterior.** Fase actual: **fase 2, cerrada técnicamente**; la
-fase 1 sigue **en revisión** hasta confirmar la primera ejecución de GitHub Actions (PR #2), y las
-fases siguientes se desarrollan sobre ella por decisión expresa.
+criterios de cierre técnico de la anterior.** Fase actual: **fase 3, en revisión** (desarrollada y
+probada solo con simulaciones). La fase 2 está cerrada técnicamente; la fase 1 sigue **en revisión**
+hasta confirmar la primera ejecución de GitHub Actions (PR #2), y las fases siguientes se desarrollan
+sobre ella por decisión expresa.
 
 ## Cierre técnico y habilitación operativa
 
@@ -29,7 +30,7 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
 | 0 | Fundamentos del proyecto | — | Completada (PR #1) |
 | 1 | Core y contratos | 0 | En revisión (pendiente de la primera ejecución de GitHub Actions) |
 | 2 | Adaptador Cursor CLI | 1 | Cerrada técnicamente (simulaciones); habilitación operativa pendiente (fase 5) |
-| 3 | Integración con Claude Code | 1, 2 | Planificada (desarrollo con simulaciones) |
+| 3 | Integración con Claude Code | 1, 2 | En revisión (simulaciones); prueba manual con Claude Code y separación de privilegios pendientes |
 | 4 | Integración con Figma MCP | 2, 3 | Planificada (desarrollo con simulaciones) |
 | 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada (incluye la habilitación operativa de Cursor CLI) |
 | 6 | Configuración multiproyecto e instalación | 1, 5 | Planificada |
@@ -109,10 +110,26 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
 - **Límites:** el orquestador no puede saltarse la política del motor; todavía sin escrituras en Figma.
   Se desarrolla y se cierra técnicamente con simulaciones (`MockAdapter` y `CursorAdapter` con
   fixtures); no requiere la ejecución real de Cursor CLI.
-- **Criterios de aceptación:**
-  - [ ] Claude Code puede enviar una tarea, recibir un resultado y consultar la evidencia sin acceso directo al ejecutor.
-  - [ ] Las operaciones que requieren aprobación quedan en pausa hasta que se registra una decisión humana.
-  - [ ] Una prueba de aceptación cubre el flujo con simulaciones.
+- **Entregado (DEO-004):** ADR-017 (skill + CLI; sin servidor MCP ni SDK) y ADR-018 (planes, límites
+  y solicitudes de aprobación); skill `skills/design-orchestrator/` con instalación manual; comandos
+  genéricos `capabilities`, `validate-plan`, `run-step`, `plan-status`, `request-approval`,
+  `decide-approval` y `show-evidence`; ejemplos sintéticos A–H en `examples/orchestration/`.
+- **Revisión de fiabilidad (DEO-004-R):** ADR-019. Corregido: intención registrada antes del
+  despacho (sin reenvíos tras una caída; `outcome_unknown` recuperable solo por `VERIFY` o por una
+  persona), cerrojo `flock` (sin cerrojos huérfanos), registros atómicos y validados
+  (`state_corrupt`), errores JSON normalizados en los siete comandos, decisiones incoherentes con su
+  solicitud rechazadas y solicitudes ligadas a sus límites. Guía de prueba manual reescrita.
+- **Criterios de cierre técnico:**
+  - [x] Un orquestador puede enviar una tarea, recibir un resultado y consultar la evidencia sin acceso directo al ejecutor (comprobado con la CLI y simulaciones).
+  - [x] Las operaciones que requieren aprobación quedan en pausa (`BLOCKED` sin ejecutar) hasta que se registra una decisión humana; después, el mismo paso se recupera.
+  - [x] Una prueba de aceptación cubre el flujo con simulaciones (`tests/acceptance/test_phase3.py`, ejemplos A–H).
+- **Pendiente (no se da por cumplido):**
+  - [ ] Prueba manual de la skill en una sesión real de Claude Code (`docs/orchestration/skill-installation.md`).
+  - [ ] Aprobación con identidad y separación de privilegios efectiva: el orquestador puede hoy llegar a los mismos archivos y comandos que la persona (fase 5).
+  - [ ] Escrituras reales: bloqueadas hasta la separación de privilegios (fase 5).
+  - [ ] Resolución de intentos de resultado desconocido sin intervención humana (ejecutores
+    idempotentes o con consulta de estado; fase 5). Hoy solo se garantiza como máximo un despacho
+    por paso.
 
 ## Fase 4 — Integración con Figma MCP
 

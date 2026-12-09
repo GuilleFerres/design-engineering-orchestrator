@@ -4,13 +4,15 @@ Sistema reutilizable y agnóstico del agente para orquestar agentes de IA en tar
 Claude Code planifica y supervisa; un motor en Python ejecuta, valida y registra; los agentes
 ejecutores (el primero: Cursor CLI con Figma MCP) realizan el trabajo a través de adaptadores independientes.
 
-> **Estado: fase 2 — adaptador Cursor CLI, cerrada técnicamente.** El motor valida, autoriza,
-> despacha y registra tareas con un adaptador simulado y con el adaptador de Cursor CLI, validado
-> **solo con simulaciones y procesos locales de prueba**. Su **ejecución real está bloqueada**: la
-> habilitación operativa (aislamiento, comprobación del JSON real y aprobación humana) es parte de la
-> fase 5. La fase 1 sigue en revisión hasta confirmar la primera ejecución de GitHub Actions. Las
-> aprobaciones son simuladas. No hay Figma MCP ni llamadas de red. Ver
-> [ROADMAP.md](ROADMAP.md#cierre-técnico-y-habilitación-operativa).
+> **Estado: fase 3 — integración con Claude Code, en revisión.** Claude Code puede actuar como
+> orquestador con la skill `design-orchestrator` y comandos genéricos de la CLI (planes, límites,
+> aprobaciones locales y consulta de evidencias). Todo se ha validado **solo con simulaciones**: no
+> se ha probado todavía en una sesión real de Claude Code. Las escrituras son simuladas, la
+> ejecución real de Cursor CLI sigue **bloqueada** y la aprobación local es una demostración, no
+> una frontera de seguridad (fase 5). La fase 1 sigue en revisión hasta confirmar la primera
+> ejecución de GitHub Actions. No hay Figma MCP ni llamadas de red. Ver
+> [ROADMAP.md](ROADMAP.md#cierre-técnico-y-habilitación-operativa) y
+> [docs/orchestration/](docs/orchestration/README.md).
 
 ## Inicio rápido
 
@@ -47,7 +49,8 @@ Dependencia de desarrollo: `pytest`.
 | Habilitación operativa de Cursor CLI (aislamiento, JSON real, aprobación humana) | ⛔ Pendiente | 5 |
 | `ProcessRunner` (timeout, cancelación, límites de salida) | ✅ Implementado | 2 |
 | Diagnóstico `cursor-doctor` (sin inferencia) | ✅ Implementado | 2 |
-| Integración con Claude Code | Planificado | 3 |
+| Comandos genéricos de orquestación (planes, límites, aprobaciones locales, evidencias) | ✅ Implementado; probado con simulaciones | 3 |
+| Skill de Claude Code `design-orchestrator` | 🧪 **Implementada; probada solo con simulaciones**, sin sesión real de Claude Code | 3 |
 | Workflows con Figma MCP | Planificado | 4 |
 | Aislamiento, aprobación humana real, retención de evidencias | Planificado | 5 |
 | Instalación multiproyecto (`init`) | Planificado | 6 |
@@ -64,11 +67,13 @@ Dependencia de desarrollo: `pytest`.
 | `src/design_orchestrator/security/` | Política, aprobaciones y ocultación de secretos |
 | `src/design_orchestrator/adapters/` | Interfaz `AgentAdapter`, registro, `MockAdapter` y `ProcessRunner` |
 | `src/design_orchestrator/adapters/cursor/` | Adaptador Cursor CLI (configuración, instrucciones, parser, diagnóstico) |
+| `src/design_orchestrator/orchestration/` | Planes, límites, registro de intentos y solicitudes de aprobación (genérico) |
 | `src/design_orchestrator/cli.py` | CLI |
+| `skills/design-orchestrator/` | Skill de Claude Code (instalación manual) |
 | `tests/unit`, `tests/integration`, `tests/acceptance` | Pruebas deterministas, sin red |
 | `tests/fixtures/cursor/` | Fixtures **sintéticos** de Cursor CLI |
-| `examples/` | Configuraciones, tareas y aprobaciones sintéticas |
-| `docs/architecture/`, `docs/adapters/`, `docs/cli.md`, `docs/decisions/` | Contratos, configuración, adaptadores, CLI y ADR |
+| `examples/` | Configuraciones, tareas, aprobaciones y planes sintéticos (`examples/orchestration/`) |
+| `docs/architecture/`, `docs/adapters/`, `docs/orchestration/`, `docs/cli.md`, `docs/decisions/` | Contratos, configuración, adaptadores, orquestación, CLI y ADR |
 
 ## Lecturas siguientes
 

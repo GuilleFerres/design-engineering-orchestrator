@@ -11,6 +11,9 @@ personas ni organizaciones reales.
 | `projects/demo-cursor/` | Proyecto con el adaptador `cursor` y su `cursor.toml` sintético (ejecución real bloqueada) |
 | `tasks/*.json` | Tareas de lectura, escritura y verificación (`read-cursor.json` para el adaptador `cursor`) |
 | `approvals/write-document.json` | Aprobación **simulada** de `tasks/write-document.json` (su huella exacta) |
+| `projects/demo-docs/orchestration.toml` | Límites de orquestación del proyecto `demo-docs` (fase 3) |
+| `orchestration/plans/*.json` | Planes sintéticos A–H de la fase 3 (lectura, dependencias, escritura con aprobación, verificación pendiente, cuota agotada, resultado inválido, escalada) |
+| `orchestration/limits-escalation.toml` | Intento de ampliar permisos mediante límites (se rechaza) |
 
 Si modificas `tasks/write-document.json`, su huella cambia y la aprobación deja de valer: genera la
 nueva huella con `design-orchestrator validate-task` (la prueba `test_example_approval_matches_example_task` lo comprueba).

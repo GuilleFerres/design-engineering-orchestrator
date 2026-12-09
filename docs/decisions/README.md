@@ -18,6 +18,9 @@
 | [ADR-014](ADR-014-cursor-permissions-and-isolation.md) | Permisos y aislamiento del ejecutor Cursor | Aceptado |
 | [ADR-015](ADR-015-cursor-communication-format.md) | Formato de comunicación con Cursor | Aceptado |
 | [ADR-016](ADR-016-provider-configuration.md) | Separación entre configuración del proveedor y configuración genérica | Aceptado |
+| [ADR-017](ADR-017-claude-code-integration-mechanism.md) | Mecanismo de integración con Claude Code | Aceptado |
+| [ADR-018](ADR-018-plans-limits-and-approval-requests.md) | Planes, límites de orquestación y solicitudes de aprobación | Aceptado |
+| [ADR-019](ADR-019-reliable-orchestration-state.md) | Estado de orquestación fiable: intentos con registro previo, cerrojos del sistema y registros atómicos | Aceptado |
 
 ## Reglas
 
