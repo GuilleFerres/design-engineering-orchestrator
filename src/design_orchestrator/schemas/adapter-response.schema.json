@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:adapter-response",
+  "title": "AdapterResponse",
+  "description": "Raw response of an adapter. Untrusted until the engine validates it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "task_id",
+    "run_id",
+    "outcome",
+    "data",
+    "errors"
+  ],
+  "properties": {
+    "contract_version": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion"
+    },
+    "task_id": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier"
+    },
+    "run_id": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/runId"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "SUCCEEDED",
+        "FAILED",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "maxProperties": 64
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "EXECUTION_FAILED",
+              "EXECUTION_TIMEOUT",
+              "USAGE_LIMIT"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "verified": {
+      "type": "boolean",
+      "description": "Required for VERIFY tasks: whether the expected effects were observed."
+    }
+  }
+}

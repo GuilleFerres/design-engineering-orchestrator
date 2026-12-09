@@ -1,12 +1,12 @@
 # Roadmap
 
 Cada fase termina con una revisión. **Una fase solo comienza cuando se han cumplido y revisado los
-criterios de aceptación de la anterior.** Fase actual: **fase 0**.
+criterios de aceptación de la anterior.** Fase actual: **fase 1** (en revisión).
 
 | Fase | Nombre | Depende de | Estado |
 |---|---|---|---|
-| 0 | Fundamentos del proyecto | — | En revisión |
-| 1 | Core y contratos | 0 | Planificada |
+| 0 | Fundamentos del proyecto | — | Completada (PR #1) |
+| 1 | Core y contratos | 0 | En revisión |
 | 2 | Adaptador Cursor CLI | 1 | Planificada |
 | 3 | Integración con Claude Code | 1, 2 | Planificada |
 | 4 | Integración con Figma MCP | 2, 3 | Planificada |
@@ -26,31 +26,32 @@ criterios de aceptación de la anterior.** Fase actual: **fase 0**.
 - **Dependencias:** ninguna.
 - **Límites:** sin lógica del motor, sin adaptadores, sin workflows, sin llamadas externas y sin commits por parte de los agentes.
 - **Criterios de aceptación:**
-  - [ ] El paquete se instala en modo editable y se importa con Python ≥ 3.11.
-  - [ ] `pytest` pasa; `git diff --check` no muestra errores.
-  - [ ] La documentación indica claramente qué existe y qué está planificado; documentación, arquitectura y roadmap son coherentes.
-  - [ ] Cinco ADR con contexto, decisión, alternativas y consecuencias.
-  - [ ] Sin credenciales, datos de consumidores ni referencias específicas de ninguna organización en el repositorio.
+  - [x] El paquete se instala en modo editable y se importa (verificado con Python 3.12; Python 3.11 se cubre en la CI de la fase 1).
+  - [x] `pytest` pasa; `git diff --check` no muestra errores.
+  - [x] La documentación indica claramente qué existe y qué está planificado; documentación, arquitectura y roadmap son coherentes.
+  - [x] Cinco ADR con contexto, decisión, alternativas y consecuencias.
+  - [x] Sin credenciales, datos de consumidores ni referencias específicas de ninguna organización en el repositorio.
 
 ## Fase 1 — Core y contratos
 
 - **Objetivo:** un motor determinista que acepte, autorice, despache y registre tareas mediante
   contratos JSON validados, usando un ejecutor simulado.
-- **Entregables:** JSON Schemas (tarea, resultado, evidencia, configuración de proyecto); carga y
-  validación de contratos con la biblioteca estándar; máquina de estados del ciclo de vida de las
-  tareas; interfaz y registro de adaptadores; política mínima de denegación por defecto (permisos de
-  lectura, escritura y verificación); log estructurado mínimo con ocultación de secretos; un
-  adaptador simulado en proceso; punto de entrada CLI del motor; integración continua en GitHub
-  Actions que ejecute las pruebas.
+- **Entregables:** JSON Schemas y modelos tipados (Task, TaskResult, ProjectConfig, ExecutionContext,
+  Approval, Evidence, ErrorDetail, AgentCapabilities, AdapterResponse); versionado de contratos;
+  máquina de estados; cargador de configuración TOML global y por proyecto; `PolicyEngine`;
+  aprobaciones simuladas; interfaz `AgentAdapter`, `AdapterRegistry` y `MockAdapter`; motor de
+  ejecución; evidencias JSON y logs JSONL; CLI `design-orchestrator`; integración continua en
+  GitHub Actions; ADR-006 a ADR-010.
 - **Dependencias:** fase 0.
-- **Límites:** sin ejecutor real, sin MCP y sin red; los esquemas se versionan, pero aún pueden cambiar.
+- **Límites:** sin ejecutor real, sin MCP y sin red; sin persistencia ni reanudación de tareas;
+  aprobaciones simuladas, no seguras.
 - **Criterios de aceptación:**
-  - [ ] Los contratos no válidos se rechazan con errores accionables (probado).
-  - [ ] Las escrituras y operaciones destructivas se deniegan salvo que la política las permita y haya una aprobación registrada (probado).
-  - [ ] Cada tarea produce un registro de evidencia; los secretos nunca aparecen en los logs (probado).
-  - [ ] El core no importa ningún adaptador concreto ni hace referencia a ningún agente o herramienta específicos.
-  - [ ] La integración continua ejecuta las pruebas en las versiones de Python soportadas.
-  - [ ] El enfoque de validación con JSON Schema (subconjunto con la biblioteca estándar o dependencia justificada) se decide mediante un ADR.
+  - [x] Los contratos no válidos se rechazan con errores accionables (probado).
+  - [x] Las escrituras y operaciones destructivas se deniegan salvo que la política las permita y haya una aprobación registrada (probado).
+  - [x] Cada tarea produce un registro de evidencia; los secretos nunca aparecen en los logs (probado).
+  - [x] El core no importa ningún adaptador concreto ni hace referencia a ningún agente o herramienta específicos (probado).
+  - [ ] La integración continua ejecuta las pruebas en las versiones de Python soportadas (workflow creado; pendiente de su primera ejecución en GitHub).
+  - [x] El enfoque de validación con JSON Schema se decide mediante un ADR (ADR-007).
 
 ## Fase 2 — Adaptador Cursor CLI
 

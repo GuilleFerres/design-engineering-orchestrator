@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:evidence",
+  "title": "Evidence",
+  "description": "Allowlisted record of one task run. Never contains objectives, parameters, or adapter data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run_id", "project_id", "task_id", "task_fingerprint", "operation", "adapter", "resources", "started_at", "finished_at", "duration_ms", "states", "authorization", "result", "errors"],
+  "properties": {
+    "contract_version": { "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion" },
+    "run_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/runId" },
+    "project_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/projectId" },
+    "task_id": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" }, { "type": "null" }] },
+    "task_fingerprint": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/fingerprint" }, { "type": "null" }] },
+    "operation": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/operation" }, { "type": "null" }] },
+    "adapter": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" }, { "type": "null" }] },
+    "resources": { "type": "array", "items": { "$ref": "urn:design-orchestrator:schema:common#/$defs/resource" } },
+    "started_at": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timestamp" },
+    "finished_at": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/timestamp" }, { "type": "null" }] },
+    "duration_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "at"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["RECEIVED", "VALIDATING", "AUTHORIZING", "AWAITING_APPROVAL", "DISPATCHED", "VALIDATING_RESULT", "RECORDING_EVIDENCE", "COMPLETED", "FAILED", "BLOCKED", "REQUIRES_REVIEW"]
+          },
+          "at": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timestamp" }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "requires_approval", "approval_id", "widened_operations"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["ALLOWED", "DENIED", "NOT_EVALUATED"] },
+        "requires_approval": { "type": "boolean" },
+        "approval_id": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" }, { "type": "null" }] },
+        "widened_operations": { "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet" }
+      }
+    },
+    "result": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "execution_status", "verification_status", "error_codes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["COMPLETED", "FAILED", "BLOCKED", "REQUIRES_REVIEW"] },
+            "execution_status": { "type": "string", "enum": ["SUCCEEDED", "FAILED", "NOT_EXECUTED"] },
+            "verification_status": { "type": "string", "enum": ["NOT_REQUIRED", "PENDING", "VERIFIED", "FAILED"] },
+            "error_codes": { "type": "array", "items": { "$ref": "urn:design-orchestrator:schema:common#/$defs/errorCode" } }
+          }
+        }
+      ]
+    },
+    "errors": {
+      "type": "array",
+      "description": "Engine-generated errors only. Adapter messages are not stored.",
+      "items": { "$ref": "urn:design-orchestrator:schema:error-detail" }
+    }
+  }
+}

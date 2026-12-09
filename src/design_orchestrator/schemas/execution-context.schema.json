@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:execution-context",
+  "title": "ExecutionContext",
+  "description": "What the engine hands to an adapter together with the task.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run_id", "project_id", "task_fingerprint", "operation", "timeout_seconds", "approval_id"],
+  "properties": {
+    "contract_version": { "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion" },
+    "run_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/runId" },
+    "project_id": { "$ref": "urn:design-orchestrator:schema:common#/$defs/projectId" },
+    "task_fingerprint": { "$ref": "urn:design-orchestrator:schema:common#/$defs/fingerprint" },
+    "operation": { "$ref": "urn:design-orchestrator:schema:common#/$defs/operation" },
+    "timeout_seconds": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timeoutSeconds" },
+    "approval_id": {
+      "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier" }, { "type": "null" }]
+    }
+  }
+}

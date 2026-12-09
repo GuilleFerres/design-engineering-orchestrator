@@ -1,6 +1,21 @@
 # Ejemplos
 
-Ejemplos ilustrativos y sintéticos de contratos y configuración de proyectos.
+Ejemplos sintéticos y reproducibles. Solo usan datos ficticios: nunca proyectos, archivos de Figma,
+personas ni organizaciones reales.
 
-- **Estado:** todavía no hay ninguno; los primeros llegan con los contratos de la fase 1.
-- **Regla:** los ejemplos solo usan datos ficticios, nunca proyectos, archivos de Figma, personas ni organizaciones reales.
+| Ruta | Contenido |
+|---|---|
+| `global/global.toml` | Configuración global: techo `READ` + `VERIFY` |
+| `projects/demo-docs/` | Proyecto que lee, escribe (ampliación explícita) y verifica documentos `doc-*` |
+| `projects/demo-readonly/` | Proyecto de solo lectura sobre cualquier documento |
+| `tasks/*.json` | Tareas de lectura, escritura y verificación |
+| `approvals/write-document.json` | Aprobación **simulada** de `tasks/write-document.json` (su huella exacta) |
+
+Si modificas `tasks/write-document.json`, su huella cambia y la aprobación deja de valer: genera la
+nueva huella con `design-orchestrator validate-task` (la prueba `test_example_approval_matches_example_task` lo comprueba).
+
+```bash
+design-orchestrator run examples/tasks/read-document.json \
+  --config examples/projects/demo-docs/design-orchestrator.toml \
+  --global-config examples/global/global.toml
+```

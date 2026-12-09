@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:error-detail",
+  "title": "ErrorDetail",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "message"],
+  "properties": {
+    "code": { "$ref": "urn:design-orchestrator:schema:common#/$defs/errorCode" },
+    "message": { "type": "string", "maxLength": 1000 },
+    "path": { "type": "string", "maxLength": 256, "description": "Location of the problem in the input document." }
+  }
+}

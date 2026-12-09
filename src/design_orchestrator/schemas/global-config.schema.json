@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-orchestrator:schema:global-config",
+  "title": "GlobalConfig",
+  "description": "Optional user-level configuration that overrides built-in defaults.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version"],
+  "properties": {
+    "contract_version": { "$ref": "urn:design-orchestrator:schema:common#/$defs/contractVersion" },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_seconds": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timeoutSeconds" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_operations": { "$ref": "urn:design-orchestrator:schema:common#/$defs/operationSet" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": { "type": "string", "minLength": 1, "maxLength": 4096 }
+      }
+    }
+  }
+}

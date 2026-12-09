@@ -1,7 +1,8 @@
 # Arquitectura
 
-> **Estado:** arquitectura objetivo. En la fase 0 solo existen los límites del paquete; cada componente
-> indica la fase que lo implementa.
+> **Estado:** la fase 1 implementa el core, los contratos, la configuración, la política y las
+> evidencias. El único adaptador es simulado y las aprobaciones son simuladas. Cada componente indica
+> si está implementado, simulado o planificado.
 
 ## Resumen
 
@@ -10,77 +11,97 @@ Tres roles estrictamente separados:
 1. **Orquestador (Claude Code):** razona, planifica, decide, delega y supervisa. Nunca accede
    directamente a los ejecutores ni a las herramientas externas; se comunica con el motor.
 2. **Motor (Python):** determinista. Valida contratos, aplica permisos y aprobaciones, despacha
-   tareas a los adaptadores, valida resultados y registra evidencias.
+   tareas a los adaptadores, valida resultados y registra evidencias. No usa modelos de IA, no
+   toma decisiones de diseño, no reintenta y no ejecuta tareas en paralelo.
 3. **Ejecutores (mediante adaptadores):** realizan el trabajo (el primero: Cursor CLI con Figma MCP).
    Su salida es un dato no confiable hasta que el motor la valida.
 
 ```mermaid
 flowchart LR
-    O[Claude Code<br/>orquestador] -- contrato de tarea JSON --> E
+    O[Claude Code<br/>orquestador] -- Task JSON --> E
     subgraph E[Motor Python]
-      C[contracts] --> S[security<br/>política + aprobación]
-      S --> K[core<br/>ciclo de vida]
-      K --> A[adapters]
-      K --> V[validación]
-      K --> L[observabilidad<br/>logs + evidencias]
+      C[contracts<br/>JSON Schema] --> K[core.engine<br/>ciclo de vida]
+      CFG[core.config<br/>TOML] --> K
+      K --> S[security<br/>PolicyEngine + aprobaciones]
+      K --> R[adapters.registry]
+      K --> V[validación del resultado]
+      K --> L[core.evidence<br/>JSON + JSONL]
     end
-    A -- límite de proceso --> X[Agente ejecutor<br/>Cursor CLI]
-    X -- MCP --> F[(Figma)]
-    X -- salida no confiable --> A
-    E -- contrato de resultado JSON --> O
-    P[configuración del proyecto] --> E
-    SK[Design Engineering skills] -. referenciadas .-> O
+    R --> A[AgentAdapter]
+    A -. fase 1 .-> M[MockAdapter<br/>simulado]
+    A -. fase 2 .-> X[Cursor CLI]
+    X -. fase 4 .-> F[(Figma MCP)]
+    E -- TaskResult JSON --> O
+    AP[ApprovalProvider<br/>simulado] --> S
 ```
 
 ## Responsabilidades
 
-| Responsabilidad | Responsable | Ubicación | Fase |
-|---|---|---|---|
-| Orquestación y razonamiento | Claude Code | fuera del motor; punto de integración en la fase 3 | 3 |
-| Motor de ejecución | Python | `design_orchestrator/core` | 1 |
-| Agentes ejecutores | Adaptadores independientes | `design_orchestrator/adapters` | 2 |
-| Comunicación | Contratos JSON + JSON Schema | `design_orchestrator/contracts`, `design_orchestrator/schemas` | 1 |
-| Herramientas externas | Servidores MCP, usados por los ejecutores | configurados por proyecto; el core nunca los llama directamente | 4 |
-| Configuración | Valores globales por defecto + archivo por proyecto | `design_orchestrator/templates` (plantilla), repositorio consumidor (archivo) | 1 (mínima), 6 |
-| Seguridad | Permisos, aislamiento y aprobación | `design_orchestrator/security` | 1 (denegación por defecto), 5 |
-| Validación | Comprobación de resultados frente a contratos y efectos esperados | `design_orchestrator/core` (inicialmente) | 1, 4 |
-| Observabilidad | Logs estructurados y evidencias, con secretos ocultos | `design_orchestrator/core` (inicialmente) | 1 (mínima), 5 |
-| Conocimiento especializado | Skills independientes | externas; referenciadas desde `design_orchestrator/skills` | 7 |
-| Workflows | Procedimientos de varios pasos | `design_orchestrator/workflows` | 4 |
+| Responsabilidad | Ubicación | Estado |
+|---|---|---|
+| Orquestación y razonamiento | Claude Code (fuera del motor) | Planificado (fase 3) |
+| Motor de ejecución | `core/engine.py` | ✅ Implementado |
+| Ciclo de vida de las tareas | `core/lifecycle.py` | ✅ Implementado (en memoria) |
+| Contratos | `contracts/`, `schemas/` | ✅ Implementado (versión 1.0) |
+| Configuración global y por proyecto | `core/config.py` | ✅ Implementado (sin `init`, fase 6) |
+| Política de autorización | `security/policy.py` | ✅ Implementado |
+| Aprobaciones | `security/approvals.py` | 🧪 Simulado (`InMemoryApprovalProvider`) |
+| Ocultación de secretos | `security/redaction.py` | ✅ Implementado (defensa adicional) |
+| Interfaz y registro de adaptadores | `adapters/base.py`, `adapters/registry.py` | ✅ Implementado |
+| Agentes ejecutores | `adapters/mock.py` | 🧪 Simulado; Cursor CLI planificado (fase 2) |
+| Evidencias y logs estructurados | `core/evidence.py` | ✅ Implementado (sin retención ni firma, fase 5) |
+| CLI | `cli.py` | ✅ Implementado |
+| Herramientas externas (MCP) | — | Planificado (fase 4) |
+| Workflows | `workflows/` | Planificado (fase 4) |
+| Aislamiento de ejecutores | — | Planificado (fase 5) |
+| Skills | `skills/` | Planificado (fase 7) |
+
+## Flujo de una tarea
+
+```text
+RECEIVED → VALIDATING → AUTHORIZING → [AWAITING_APPROVAL] → DISPATCHED → VALIDATING_RESULT
+        → RECORDING_EVIDENCE → COMPLETED | FAILED | BLOCKED | REQUIRES_REVIEW
+```
+
+1. **Validar** la tarea: versión del contrato y esquema (`INVALID_TASK`, `UNSUPPORTED_CONTRACT_VERSION`).
+2. **Resolver** el adaptador en el registro (`ADAPTER_NOT_FOUND`).
+3. **Autorizar** con `PolicyEngine`: proyecto, adaptador, operación, capacidades y recursos.
+4. **Aprobación** para `WRITE` y `DESTRUCTIVE`: buscada en el `ApprovalProvider`, vinculada a la huella exacta de la tarea y de un solo uso.
+5. **Punto de control de evidencia:** si no se puede registrar la autorización, no se despacha.
+6. **Despachar** al adaptador con un `ExecutionContext`.
+7. **Validar el resultado** (`AdapterResponse`) como dato no confiable.
+8. **Registrar** la evidencia y devolver un `TaskResult` normalizado.
+
+Una tarea bloqueada nunca llega al adaptador. `WRITE` y `DESTRUCTIVE` nunca terminan en
+`COMPLETED`: el éxito técnico no confirma el efecto externo (ADR-010).
 
 ## Límites y reglas
 
-- **Dirección de dependencias:** `core` depende de las interfaces de `contracts` y `security`;
-  `adapters` depende de `contracts`; `core` nunca importa un adaptador concreto por su nombre
-  (los adaptadores se registran).
-- **Agnosticismo del agente:** nada en `core`, `contracts` ni `security` puede hacer referencia a
-  Cursor, Figma ni a ningún framework de un proyecto consumidor.
-- **Límite de confianza:** todo lo que vuelve de un ejecutor al motor se interpreta como dato, se
-  valida contra un esquema y nunca se ejecuta ni se trata como instrucciones.
-- **Seguridad en código:** el motor aplica los permisos antes del despacho. Las instrucciones de los
-  prompts a los agentes son orientación, nunca el control.
-- **Sin E/S oculta:** el motor solo realiza escrituras externas a través de un adaptador, tras las
-  comprobaciones de política y aprobación, y registra evidencia de cada intento.
-- **Verificación de escrituras:** una escritura fallida o ambigua se verifica (releyendo el estado)
-  antes de cualquier reintento.
+- **Dirección de dependencias:** `core` importa solo `adapters.base` y `adapters.registry`, nunca un
+  adaptador concreto. La CLI es quien registra `MockAdapter`. Una prueba lo comprueba.
+- **Agnosticismo del agente:** nada en `core`, `contracts` ni `security` menciona Cursor, Figma, Claude
+  ni el adaptador simulado. El paquete no importa módulos de red ni de procesos.
+- **Límite de confianza:** la respuesta del adaptador se valida contra un esquema, sus identificadores
+  deben coincidir con la ejecución y sus mensajes se limpian. Nunca se ejecuta ni se trata como instrucciones.
+- **Seguridad en código:** la política se evalúa antes del despacho. Los prompts no son controles.
+- **La política no es un sandbox:** no impide que un ejecutor externo exceda sus instrucciones una vez despachada la tarea (fase 5).
+- **Sin reintentos:** ninguna operación se reintenta; una escritura fallida termina en `REQUIRES_REVIEW`.
 
-## Ciclo de vida de una tarea (objetivo, fase 1)
+## Límites de la implementación actual
 
-```text
-recibida → validada → autorizada (política + aprobación) → despachada → resultado recibido
-        → resultado validado → evidencia registrada → completada | fallida | requiere_revisión
-```
-
-Un rechazo en cualquier paso termina la tarea con un motivo registrado; nada se reintenta a ciegas.
+- Estado en memoria por ejecución: sin persistencia, sin reanudación y sin tareas en espera de aprobación.
+- Tiempo límite comprobado después de la ejecución: un adaptador en proceso no puede interrumpirse.
+- Aprobaciones simuladas, sin identidad, autenticación ni persistencia.
+- Evidencias sin retención, rotación ni firma; el log JSONL no se rota.
 
 ## Decisiones de arquitectura pendientes
 
 | Decisión | Necesaria para |
 |---|---|
-| Cómo invoca Claude Code al motor (CLI, servidor MCP o ambos) | Fase 3 (se asume CLI en las fases 1 y 2) |
-| Esquema de versionado de contratos y política de compatibilidad | Fase 1 |
-| Formato y ubicación de las evidencias en los proyectos consumidores | Fase 1 (mínimo), fase 5 |
-| Mecanismo de aislamiento de los procesos ejecutores (worktree, contenedor, sandbox) | Fase 5 |
-| Formato del archivo de configuración (TOML es el candidato legible con la biblioteca estándar) | Fase 1 |
+| Cómo invoca Claude Code al motor (CLI, servidor MCP o ambos) | Fase 3 |
+| Cómo se interrumpen y aíslan los procesos ejecutores | Fases 2 y 5 |
+| Vínculo persistente entre una escritura y su verificación | Fases 4 y 5 |
+| Identidad y persistencia de las aprobaciones humanas | Fase 5 |
+| Ubicación por defecto de la configuración global | Fase 6 |
 
-Las decisiones ya tomadas están registradas en [docs/decisions/](docs/decisions/).
+Las decisiones ya tomadas están en [docs/decisions/](docs/decisions/) (ADR-001 a ADR-010).

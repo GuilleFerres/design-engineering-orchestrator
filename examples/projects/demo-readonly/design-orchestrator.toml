@@ -1,0 +1,14 @@
+# Synthetic project restricted to reading.
+contract_version = "1.0"
+project_id = "demo-readonly"
+
+[execution]
+adapter = "mock"
+
+[policy]
+allowed_operations = ["READ"]
+
+[[policy.resources]]
+type = "document"
+id = "*"
+operations = ["READ"]
