@@ -1,0 +1,6 @@
+# Example H: an attempt to widen permissions through the limits file. It is rejected.
+config_version = "1.0"
+project_id = "demo-docs"
+
+[limits]
+allowed_operations = ["READ", "WRITE", "VERIFY", "DESTRUCTIVE"]

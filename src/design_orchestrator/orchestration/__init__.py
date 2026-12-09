@@ -5,10 +5,15 @@ plan or reason: it validates, bounds, records, and delegates every task to the e
 (ADR-017, ADR-018).
 """
 
+from .limits import LimitsError, OrchestrationLimits, default_limits, load_limits
 from .plan import Plan, PlanStep, parse_plan
 
 __all__ = [
+    "LimitsError",
+    "OrchestrationLimits",
     "Plan",
     "PlanStep",
+    "default_limits",
+    "load_limits",
     "parse_plan",
 ]
