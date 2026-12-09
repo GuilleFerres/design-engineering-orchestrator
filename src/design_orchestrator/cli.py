@@ -416,7 +416,8 @@ def _cmd_decide_approval(args: argparse.Namespace, out: TextIO, err: TextIO, std
     for line in _describe_request(request):
         err.write(line + "\n")
     expected = orchestration_approvals.confirmation_code(request)
-    err.write(f"Type the first 12 characters of the task fingerprint to {"approve" if args.approve else "reject"} this task: ")
+    verb = "approve" if args.approve else "reject"
+    err.write(f"Type the first 12 characters of the task fingerprint to {verb} this task: ")
     err.flush()
     typed = stdin.readline().strip()
     if typed != expected:
