@@ -4,7 +4,7 @@
 > evidencias. La fase 2 añade `ProcessRunner` y el adaptador de Cursor CLI, **cerrado
 > técnicamente** con simulaciones y con su **ejecución real bloqueada**; su habilitación operativa
 > (aislamiento, JSON real verificado y aprobación humana) corresponde a la fase 5. Las aprobaciones
-> son simuladas. La fase 3 (en revisión) añade el paquete genérico `orchestration` (planes, límites,
+> son simuladas. La fase 3 (cerrada técnicamente) añade el paquete genérico `orchestration` (planes, límites,
 > registro de intentos y solicitudes de aprobación locales) y la skill de Claude Code
 > `design-orchestrator`, validados **solo con simulaciones**. Cada componente indica si está
 > implementado, simulado o planificado.

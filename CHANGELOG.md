@@ -6,7 +6,12 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
-### Añadido (fase 3 — integración con Claude Code, en revisión)
+### Documentación (cierre de fases, 2026-12-09)
+
+- Fase 1 completada (GitHub Actions en verde en Python 3.11 y 3.12) y fase 3 cerrada técnicamente;
+  su habilitación operativa sigue asignada a la fase 5. Comienza la fase 4.
+
+### Añadido (fase 3 — integración con Claude Code)
 
 - ADR-017 (skill de Claude Code + CLI; sin servidor MCP ni SDK de modelos) y ADR-018 (planes,
   límites de orquestación y solicitudes de aprobación).
