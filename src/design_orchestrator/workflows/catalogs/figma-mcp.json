@@ -1,0 +1,20 @@
+{
+  "catalog_id": "figma-mcp",
+  "version": "1.0",
+  "resource_types": {
+    "figma_file": { "scope": "local", "operative": true },
+    "figma_node": { "scope": "local", "operative": true },
+    "figma_variable": { "scope": "shared", "operative": true },
+    "figma_component": { "scope": "shared", "operative": false },
+    "figma_style": { "scope": "shared", "operative": false },
+    "figma_page": { "scope": "local", "operative": false }
+  },
+  "tools": {
+    "get_file": { "operation": "READ", "resource_types": ["figma_file"], "authorizable": true },
+    "get_node": { "operation": "READ", "resource_types": ["figma_node"], "authorizable": true },
+    "get_variable": { "operation": "READ", "resource_types": ["figma_variable"], "authorizable": true },
+    "set_text": { "operation": "WRITE", "resource_types": ["figma_node"], "authorizable": true },
+    "set_variable_value": { "operation": "WRITE", "resource_types": ["figma_variable"], "authorizable": true },
+    "delete_node": { "operation": "DESTRUCTIVE", "resource_types": ["figma_node"], "authorizable": false }
+  }
+}

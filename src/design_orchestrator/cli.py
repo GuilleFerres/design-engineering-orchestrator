@@ -20,6 +20,7 @@ from typing import Any, TextIO
 from . import __version__
 from .adapters.cursor import BlockedProcessRunner, CursorAdapter, CursorConfigError, load_cursor_config
 from .adapters.cursor.diagnostics import diagnose
+from .adapters.figma import FigmaSimAdapter
 from .adapters.mock import MockAdapter
 from .adapters.process import SubprocessRunner
 from .adapters.registry import AdapterRegistry
@@ -34,6 +35,8 @@ from .orchestration.runner import REVIEW_REASONS, PlanStateError
 from .orchestration import approvals as orchestration_approvals
 from .orchestration.store import RUN_ID_PATTERN, RecordExists, StateCorrupt
 from .security.approvals import InMemoryApprovalProvider
+from .workflows import DEFAULT_ADAPTER, WorkflowInputError, build_plan, list_workflows
+from .workflows.catalogs import all_catalogs, load_catalog
 
 EXIT_OK = 0
 EXIT_INTERNAL = 1
@@ -114,7 +117,7 @@ def _cmd_validate_task(args: argparse.Namespace, out: TextIO, err: TextIO, stdin
 
 def _cmd_validate_config(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
     try:
-        config = load_config(Path(args.config), _optional_path(args.global_config))
+        config = load_config(Path(args.config), _optional_path(args.global_config), catalogs=load_catalog, known_catalogs=all_catalogs())
     except ConfigError as exc:
         _diag("configuration is invalid", err)
         _emit({"valid": False, "errors": _errors(exc.errors)}, out)
@@ -125,7 +128,7 @@ def _cmd_validate_config(args: argparse.Namespace, out: TextIO, err: TextIO, std
 
 def _cmd_run(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
     try:
-        config = load_config(Path(args.config), _optional_path(args.global_config))
+        config = load_config(Path(args.config), _optional_path(args.global_config), catalogs=load_catalog, known_catalogs=all_catalogs())
     except ConfigError as exc:
         _diag("configuration is invalid; nothing was executed", err)
         _emit({"errors": _errors(exc.errors)}, out)
@@ -189,6 +192,7 @@ def _cmd_cursor_doctor(args: argparse.Namespace, out: TextIO, err: TextIO, stdin
 ADAPTER_EXECUTION = {
     "mock": "simulated: no process, no network, no external change",
     "cursor": "blocked: real execution is disabled; only simulations and diagnostics exist",
+    "figma-sim": "simulated: a local JSON fixture stands in for a Figma file; no network, no real Figma",
 }
 
 
@@ -242,13 +246,23 @@ def _build_registry(args: argparse.Namespace, err: TextIO) -> tuple[AdapterRegis
         registry.register(CursorAdapter(cursor_config, BlockedProcessRunner()))
         ids.append("cursor")
         _diag("Cursor adapter registered with real execution BLOCKED", err)
+    figma_fixture = getattr(args, "figma_fixture", None)
+    if figma_fixture:
+        try:
+            registry.register(FigmaSimAdapter.from_file(Path(figma_fixture)))
+        except ValueError as exc:
+            raise ConfigInputError(
+                "Figma fixture is invalid", [ErrorDetail(ErrorCode.INVALID_CONFIG, str(exc))]
+            ) from None
+        ids.append("figma-sim")
+        _diag("figma-sim registered: SIMULATED, writes change only the local fixture file", err)
     return registry, ids
 
 
 def _orchestration(args: argparse.Namespace, err: TextIO):
     """Load config, adapters, and limits. Raises ConfigInputError; never searches for files."""
     try:
-        config = load_config(Path(args.config), _optional_path(args.global_config))
+        config = load_config(Path(args.config), _optional_path(args.global_config), catalogs=load_catalog, known_catalogs=all_catalogs())
     except ConfigError as exc:
         raise ConfigInputError("configuration is invalid", exc.errors) from None
     registry, ids = _build_registry(args, err)
@@ -394,7 +408,7 @@ def _cmd_request_approval(args: argparse.Namespace, out: TextIO, err: TextIO, st
 
 def _cmd_decide_approval(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
     try:
-        config = load_config(Path(args.config), _optional_path(args.global_config))
+        config = load_config(Path(args.config), _optional_path(args.global_config), catalogs=load_catalog, known_catalogs=all_catalogs())
     except ConfigError as exc:
         return _invalid_input(out, err, "configuration is invalid", exc.errors)
     store = PlanRunner.store_for(config)
@@ -456,8 +470,10 @@ def _printable(value: Any) -> str:
 
 
 def _describe_request(request: dict[str, Any]) -> list[str]:
-    request = {key: (value if key in ("resources", "risks") else _printable(value)) for key, value in request.items()}
+    raw = ("resources", "risks", "shared_resources")
+    request = {key: (value if key in raw else _printable(value)) for key, value in request.items()}
     resources = ", ".join(f"{_printable(r['type'])}:{_printable(r['id'])}" for r in request["resources"])
+    shared = ", ".join(f"{_printable(r['type'])}:{_printable(r['id'])}" for r in request.get("shared_resources") or [])
     lines = [
         "APPROVAL REQUEST (local, simulated: no identity is verified)",
         f"  project:      {request['project_id']}",
@@ -466,6 +482,7 @@ def _describe_request(request: dict[str, Any]) -> list[str]:
         f"  objective:    {request['objective']}",
         f"  operation:    {request['operation']} via {request['adapter']}",
         f"  resources:    {resources}",
+        *([f"  SHARED:       {shared} (used beyond this resource)"] if shared else []),
         f"  expected:     {request['expected_changes']}",
         f"  fingerprint:  {request['task_fingerprint']}",
         f"  valid until:  {request['expires_at']} (approval lasts {request['approval_ttl_seconds']}s)",
@@ -477,7 +494,7 @@ def _describe_request(request: dict[str, Any]) -> list[str]:
 
 def _cmd_show_evidence(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
     try:
-        config = load_config(Path(args.config), _optional_path(args.global_config))
+        config = load_config(Path(args.config), _optional_path(args.global_config), catalogs=load_catalog, known_catalogs=all_catalogs())
     except ConfigError as exc:
         return _invalid_input(out, err, "configuration is invalid", exc.errors)
     if not RUN_ID_PATTERN.match(args.run_id):
@@ -533,8 +550,9 @@ def _optional_path(value: str | None) -> Path | None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="design-orchestrator",
-        description="Deterministic, agent-agnostic task engine (simulated adapter; Cursor CLI adapter "
-        "registered only on request, with real execution blocked).",
+        description="Deterministic, agent-agnostic task engine (simulated adapters; the Cursor CLI "
+        "adapter is registered only on request, with real execution blocked, and 'figma-sim' only "
+        "with --figma-fixture).",
         epilog="Exit codes: 0 ok, 1 internal error, 2 usage, 3 invalid input, 4 blocked, "
         "5 failed, 6 requires review.",
     )
@@ -560,6 +578,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Cursor adapter configuration (TOML); registers the 'cursor' adapter with real "
         "execution blocked",
     )
+    run.add_argument("--figma-fixture", help=FIGMA_FIXTURE_HELP)
     run.set_defaults(handler=_cmd_run)
 
     doctor = commands.add_parser(
@@ -578,6 +597,7 @@ def build_parser() -> argparse.ArgumentParser:
                 "--adapter-config",
                 help="Cursor adapter configuration (TOML); registers 'cursor' with real execution blocked",
             )
+            command.add_argument("--figma-fixture", help=FIGMA_FIXTURE_HELP)
 
     capabilities = commands.add_parser(
         "capabilities", help="show the project, adapters, limits, and evidence location (read-only)"
@@ -625,7 +645,56 @@ def build_parser() -> argparse.ArgumentParser:
     evidence.add_argument("run_id", help="run id (32 hexadecimal characters)")
     orchestration_options(evidence, adapters=False)
     evidence.set_defaults(handler=_state_errors(_cmd_show_evidence))
+
+    workflows = commands.add_parser("list-workflows", help="list the available workflows (read-only)")
+    workflows.set_defaults(handler=_cmd_list_workflows)
+
+    plan = commands.add_parser(
+        "build-plan", help="generate the plan of a workflow (grants nothing, runs nothing)"
+    )
+    plan.add_argument("--workflow", required=True, help="workflow id (see list-workflows)")
+    plan.add_argument("--project-id", required=True, help="project_id of the plan and its tasks")
+    plan.add_argument("--adapter", default=DEFAULT_ADAPTER, help=f"adapter of the tasks (default: {DEFAULT_ADAPTER})")
+    plan.add_argument(
+        "--input", action="append", default=[], metavar="NAME=VALUE", help="workflow input; repeat for each one"
+    )
+    plan.set_defaults(handler=_cmd_build_plan)
     return parser
+
+
+# ---------------------------------------------------------------------- workflows (ADR-020)
+
+FIGMA_FIXTURE_HELP = (
+    "local JSON fixture for the SIMULATED 'figma-sim' adapter; simulated writes change this file"
+)
+
+
+def _cmd_list_workflows(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
+    _emit({"workflows": list_workflows()}, out)
+    return EXIT_OK
+
+
+def _cmd_build_plan(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
+    inputs: dict[str, str] = {}
+    for item in args.input:
+        name, sep, value = item.partition("=")
+        if not sep or not name:
+            return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, "inputs are NAME=VALUE")])
+        if name in inputs:
+            return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, f"input {name} given twice")])
+        inputs[name] = value
+    try:
+        plan = build_plan(
+            args.workflow, inputs, project_id=args.project_id, adapter=args.adapter, now=datetime.now(timezone.utc)
+        )
+    except WorkflowInputError as exc:
+        return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, str(exc))])
+    parsed = parse_plan(plan)
+    if not parsed.ok:
+        return _invalid_input(out, err, "plan not built", parsed.errors)
+    _diag("plan generated; it grants nothing: validate-plan and run-step still authorize each task", err)
+    _emit(plan, out)
+    return EXIT_OK
 
 
 def main(

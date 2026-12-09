@@ -25,10 +25,14 @@ Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutars
 | `design-orchestrator request-approval PLAN --step ID --config PROYECTO.toml [--requested-by NOMBRE] [OPCIONES]` | Registra una solicitud de aprobación para una persona. No concede nada |
 | `design-orchestrator decide-approval SOLICITUD (--approve\|--reject) --by NOMBRE --config PROYECTO.toml` | Una **persona**, en un terminal interactivo, registra su única decisión |
 | `design-orchestrator show-evidence RUN_ID --config PROYECTO.toml` | Muestra la evidencia de una ejecución del proyecto configurado |
+| `design-orchestrator list-workflows` | Lista los workflows: identificador, versión, impacto y entradas. No lee configuración |
+| `design-orchestrator build-plan --workflow ID --project-id ID [--adapter ID] --input NOMBRE=VALOR...` | Genera el plan de un workflow (adaptador por defecto: `figma-sim`). No concede ni ejecuta nada |
 
 `OPCIONES` de orquestación: `--global-config GLOBAL.toml`, `--limits ORQUESTACION.toml` (límites;
-valores por defecto si se omite) y `--adapter-config CURSOR.toml`. `decide-approval` y
-`show-evidence` solo aceptan `--config` y `--global-config`.
+valores por defecto si se omite), `--adapter-config CURSOR.toml` y `--figma-fixture FIXTURE.json`
+(registra el adaptador simulado `figma-sim`, que trabaja sobre ese archivo local y lo modifica con las
+escrituras simuladas; también en `run`). `decide-approval` y `show-evidence` solo aceptan `--config`
+y `--global-config`.
 
 `-` (o no indicar archivo) lee de la entrada estándar. Las entradas mayores de 1 MiB se rechazan.
 La tarea y `--approvals` no pueden leerse ambas de la entrada estándar (código 2).
@@ -147,3 +151,25 @@ incoherente, `state_unavailable` (exit 1) si no se puede leer o escribir, e `int
 Los registros de orquestación (planes, intentos, solicitudes y decisiones) se guardan bajo la raíz de
 evidencias del proyecto, se crean una sola vez y de forma atómica, y la intención de cada intento se
 registra antes del despacho (ADR-019).
+
+## Workflows de Figma, simulados (fase 4)
+
+Los workflows generan planes (ADR-020). En esta fase el único ejecutor de Figma es `figma-sim`, que
+trabaja sobre una **copia** de un fixture JSON local; nunca accede a Figma ni a la red.
+
+```bash
+cp examples/figma/design-file.json /tmp/design-file.json
+C="--config examples/projects/demo-figma/design-orchestrator.toml --limits examples/projects/demo-figma/orchestration.toml --figma-fixture /tmp/design-file.json"
+design-orchestrator build-plan --workflow figma-update-text --project-id demo-figma \
+  --input file_key=FILEKEY1 --input node_id=1:2 --input text=Hola > /tmp/plan.json
+design-orchestrator validate-plan /tmp/plan.json $C
+design-orchestrator run-step /tmp/plan.json --step read $C
+design-orchestrator request-approval /tmp/plan.json --step write $C
+# una persona: design-orchestrator decide-approval <request_id> --approve --by "<nombre>" --config ...
+design-orchestrator run-step /tmp/plan.json --step write $C
+design-orchestrator run-step /tmp/plan.json --step verify $C
+```
+
+Genera el plan una sola vez: cada `build-plan` lleva otra `created_at` y un plan ya empezado no puede
+cambiar. Si lo releído no coincide con lo esperado, `verify` termina en `REQUIRES_REVIEW` y no se
+reintenta.

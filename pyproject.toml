@@ -29,7 +29,7 @@ design-orchestrator = "design_orchestrator.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-design_orchestrator = ["schemas/*.json"]
+design_orchestrator = ["schemas/*.json", "workflows/catalogs/*.json"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

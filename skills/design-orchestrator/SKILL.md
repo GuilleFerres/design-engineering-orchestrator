@@ -47,10 +47,12 @@ de otra conversación ni actúes sin él.
 2. Límites: la ruta dada con `--limits` o `orchestration.toml` junto a esa configuración, si existe.
    Si no hay, se aplican los límites por defecto del motor.
 3. Adaptador Cursor: solo si la persona da `--adapter-config`. Su ejecución real está bloqueada.
+   Adaptador simulado de Figma (`figma-sim`): solo si la persona da `--figma-fixture`. Trabaja
+   sobre un archivo JSON local, nunca sobre Figma real.
 4. Ejecuta:
 
    ```bash
-   design-orchestrator capabilities --config <config> [--limits <limits>] [--adapter-config <cursor.toml>]
+   design-orchestrator capabilities --config <config> [--limits <limits>] [--adapter-config <cursor.toml>] [--figma-fixture <fixture.json>]
    ```
 
 5. Si falla (cualquier código distinto de 0), **detente** e informa de qué falta. No inventes ni
@@ -65,12 +67,16 @@ Escribe un plan JSON en un directorio temporal (por ejemplo, el que devuelva `mk
 dentro de la raíz de evidencias. Formato, reglas y ejemplo: [references/planning.md](references/planning.md).
 Contratos: [references/contracts.md](references/contracts.md).
 
+Si el objetivo corresponde a un workflow (`design-orchestrator list-workflows`), no escribas el plan a
+mano: genéralo con `design-orchestrator build-plan`, guárdalo en ese directorio temporal y no lo
+edites. Detalles: [references/workflows.md](references/workflows.md).
+
 - Pasos secuenciales; cada `depends_on` apunta a pasos anteriores.
 - Solo operaciones y recursos que `capabilities` muestra como permitidos. Nunca `DESTRUCTIVE`.
 - `requires_approval: true` en cada `WRITE`; `false` en `READ` y `VERIFY`.
 - Cada `WRITE` va seguido de un paso `VERIFY` sobre los mismos recursos que depende de él.
 - Un `plan_id` nuevo para cada plan. Un plan que ya empezó no se modifica, ni cambian sus límites:
-  usa siempre las mismas opciones `--config`, `--limits` y `--adapter-config`.
+  usa siempre las mismas opciones `--config`, `--limits`, `--adapter-config` y `--figma-fixture`.
 - No inventes campos: los esquemas rechazan cualquier campo desconocido.
 
 Valida:

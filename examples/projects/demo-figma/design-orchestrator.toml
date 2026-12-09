@@ -1,0 +1,34 @@
+# Synthetic project that reads, writes, and verifies a SIMULATED Figma file (phase 4).
+# Uses the figma-sim adapter: register it with --figma-fixture <copy of examples/figma/design-file.json>.
+contract_version = "1.1"
+project_id = "demo-figma"
+
+[execution]
+adapter = "figma-sim"
+timeout_seconds = 30
+
+[policy]
+allowed_operations = ["READ", "WRITE", "VERIFY"]
+# WRITE is beyond the global ceiling, so it must be widened explicitly.
+widen_operations = ["WRITE"]
+
+[[policy.resources]]
+type = "figma_file"
+id = "FILEKEY1"
+operations = ["READ"]
+
+[[policy.resources]]
+type = "figma_node"
+id = "FILEKEY1/*"
+operations = ["READ", "WRITE", "VERIFY"]
+
+# A shared resource needs its own rule: the node rule above does not cover variables (ADR-022).
+[[policy.resources]]
+type = "figma_variable"
+id = "FILEKEY1/*"
+operations = ["READ", "WRITE", "VERIFY"]
+
+# A subset of the central catalog; a project can never add tools to it (ADR-022).
+[tools]
+catalog = "figma-mcp"
+allowed = ["get_file", "get_node", "get_variable", "set_text", "set_variable_value"]
