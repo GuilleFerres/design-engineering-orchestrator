@@ -141,9 +141,11 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   se produce en proyectos consumidores, con configuración y aprobación explícitas. El cierre técnico
   se hace con simulaciones; el uso real depende de la habilitación operativa de la fase 5.
 - **Criterios de aceptación:**
-  - [ ] Los workflows de lectura se ejecutan sin permiso de escritura.
-  - [ ] Los workflows de escritura requieren aprobación y se verifican releyendo el resultado; no hay reintentos sin verificación.
-  - [ ] Las operaciones destructivas en Figma se deniegan por defecto (probado).
+  - [x] Los workflows de lectura se ejecutan sin permiso de escritura (simulado; `tests/acceptance/test_phase4.py`).
+  - [x] Los workflows de escritura requieren aprobación y se verifican releyendo el resultado; no hay reintentos sin verificación (simulado; ADR-021).
+  - [x] Las operaciones destructivas en Figma se deniegan por defecto (probado en plan, motor y catálogo).
+- **Estado (2026-12-09):** criterios cumplidos con simulaciones (ADR-020 a ADR-022), pendiente de la
+  revisión de la persona. La integración real con Figma MCP queda para la fase 5, con el aislamiento.
 
 ## Fase 5 — Seguridad, aislamiento y observabilidad
 

@@ -41,6 +41,32 @@ Los identificadores (de reglas y de tareas) no pueden empezar por `/`, contener 
 `evidence.root` puede apuntar a cualquier directorio accesible para el usuario que ejecuta el motor;
 la protección frente a rutas manipuladas se aplica dentro de esa raíz (ADR-009).
 
+## Herramientas
+
+Desde `project-config` 1.1, un proyecto elige un subconjunto de un catálogo central de herramientas
+(ADR-022). Los catálogos son datos revisados del paquete (`workflows/catalogs/`); el de esta fase es
+`figma-mcp` 1.0.
+
+```toml
+contract_version = "1.1"
+
+[tools]
+catalog = "figma-mcp"
+allowed = ["get_node", "set_text"]
+```
+
+La configuración se rechaza (`INVALID_CONFIG`) si el catálogo no existe, si una herramienta no está
+en él o no es autorizable (las `DESTRUCTIVE` nunca lo son), o si su clase no está entre las
+operaciones permitidas del proyecto. Que una herramienta esté permitida no basta: el motor autoriza
+cada tarea (herramientas conocidas, permitidas, de clase no superior a la operación y aplicables a
+sus recursos).
+
+Un proyecto sin `[tools]` no puede usar tipos de recurso de ningún catálogo (`figma_*`): el motor
+los deniega antes de despachar.
+
+Los recursos compartidos (`figma_variable`) necesitan su propia regla de recurso: una regla sobre
+`figma_node` no los cubre.
+
 ## Validación
 
 Se rechazan las claves desconocidas, los tipos incorrectos, los valores fuera de rango y las

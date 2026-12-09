@@ -39,7 +39,8 @@ flowchart LR
     A --> CA[CursorAdapter<br/>fase 2]
     CA --> PR[ProcessRunner]
     PR -. bloqueado .-> X[Cursor CLI]
-    X -. fase 4 .-> F[(Figma MCP)]
+    X -. fase 5 .-> F[(Figma MCP)]
+    A --> FS[figma-sim<br/>fase 4, simulado]
     E -- TaskResult JSON --> OR
     OR -- next_action + TaskResult --> O
     AP[ApprovalProvider<br/>simulado] --> S
@@ -54,18 +55,19 @@ flowchart LR
 | Estado de orquestación: intención antes del despacho, cerrojo `flock`, registros atómicos validados | `orchestration/store.py`, `orchestration/runner.py` | ✅ Implementado; disco local POSIX (ADR-019) |
 | Motor de ejecución | `core/engine.py` | ✅ Implementado |
 | Ciclo de vida de las tareas | `core/lifecycle.py` | ✅ Implementado (en memoria) |
-| Contratos | `contracts/`, `schemas/` | ✅ Implementado (versión 1.0) |
+| Contratos | `contracts/`, `schemas/` | ✅ Implementado (1.0; `task`, `adapter-response`, `evidence` y `project-config` en 1.1, ADR-021) |
 | Configuración global y por proyecto | `core/config.py` | ✅ Implementado (sin `init`, fase 6) |
 | Política de autorización | `security/policy.py` | ✅ Implementado |
+| Catálogo de herramientas y restricción por proyecto | `security/tools.py`, `workflows/catalogs/` | ✅ Implementado; genérico en `security` (ADR-022) |
 | Aprobaciones | `security/approvals.py` | 🧪 Simulado (`InMemoryApprovalProvider`) |
 | Ocultación de secretos | `security/redaction.py` | ✅ Implementado (defensa adicional) |
 | Interfaz y registro de adaptadores | `adapters/base.py`, `adapters/registry.py` | ✅ Implementado |
-| Agentes ejecutores | `adapters/mock.py`, `adapters/cursor/` | 🧪 `MockAdapter` simulado; `CursorAdapter` validado con simulaciones, ejecución real bloqueada (ADR-014) |
+| Agentes ejecutores | `adapters/mock.py`, `adapters/cursor/`, `adapters/figma/` | 🧪 `MockAdapter` y `figma-sim` simulados; `CursorAdapter` validado con simulaciones, ejecución real bloqueada (ADR-014) |
 | Ejecución de procesos externos | `adapters/process.py` | ✅ Implementado (no es un sandbox; ADR-011, ADR-013) |
 | Evidencias y logs estructurados | `core/evidence.py` | ✅ Implementado (sin retención ni firma, fase 5) |
 | CLI | `cli.py` | ✅ Implementado |
-| Herramientas externas (MCP) | — | Planificado (fase 4) |
-| Workflows | `workflows/` | Planificado (fase 4) |
+| Herramientas externas (MCP) | — | Planificado (fase 5): solo el catálogo y el ejecutor simulado existen |
+| Workflows | `workflows/` | 🧪 Implementado; generan planes, probados con `figma-sim` (ADR-020) |
 | Aislamiento de ejecutores | — | Planificado (fase 5) |
 | Skill de orquestación para Claude Code | `skills/design-orchestrator/` | 🧪 Implementado (fase 3); instalación manual |
 | Design Engineering Skills | — | Planificado (fase 7) |
