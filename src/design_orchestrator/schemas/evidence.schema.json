@@ -65,6 +65,20 @@
       "type": "array",
       "description": "Engine-generated errors only. Adapter messages are not stored.",
       "items": { "$ref": "urn:design-orchestrator:schema:error-detail" }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Since 1.1. Workflow and tool trace, without values (ADR-021).",
+      "required": ["workflow", "tool_catalog", "tools", "impact", "comparison", "expected_fingerprint"],
+      "properties": {
+        "workflow": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/versionedRef" }, { "type": "null" }] },
+        "tool_catalog": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/versionedRef" }, { "type": "null" }] },
+        "tools": { "type": "array", "maxItems": 32, "items": { "$ref": "urn:design-orchestrator:schema:common#/$defs/toolId" } },
+        "impact": { "type": "string", "enum": ["read", "local_write", "shared_write", "destructive"] },
+        "comparison": { "type": "string", "enum": ["MATCHED", "MISMATCHED", "NOT_APPLICABLE"] },
+        "expected_fingerprint": { "oneOf": [{ "$ref": "urn:design-orchestrator:schema:common#/$defs/fingerprint" }, { "type": "null" }] }
+      }
     }
   }
 }

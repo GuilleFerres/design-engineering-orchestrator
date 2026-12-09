@@ -416,6 +416,8 @@ class OrchestrationStore:
                 raise StateCorrupt(f"record {name} does not match its name or project")
             if not _resources(record["resources"]) or not _strings(record["risks"]):
                 raise StateCorrupt(f"record {name} has invalid resources or risks")
+            if not _resources(record.get("shared_resources", [])):
+                raise StateCorrupt(f"record {name} has invalid shared_resources")
             if not isinstance(record.get("limits_fingerprint"), (str, type(None))):
                 raise StateCorrupt(f"record {name} has an invalid limits_fingerprint")
             _timestamps(record, name, "requested_at", "expires_at")

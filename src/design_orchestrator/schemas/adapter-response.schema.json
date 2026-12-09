@@ -64,6 +64,11 @@
     "verified": {
       "type": "boolean",
       "description": "Required for VERIFY tasks: whether the expected effects were observed."
+    },
+    "observed": {
+      "type": "object",
+      "maxProperties": 64,
+      "description": "Since 1.1. What the executor re-read; compared with the task's 'expected' by the engine."
     }
   }
 }

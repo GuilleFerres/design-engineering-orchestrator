@@ -69,7 +69,7 @@ def request_id_for(step: PlanStep, generation: int = 1) -> str:
     return f"req-{step.task.fingerprint()[:32]}-{generation:02d}"
 
 
-def risks_for(step: PlanStep) -> list[str]:
+def risks_for(step: PlanStep, shared_resources: list[dict[str, str]] | None = None) -> list[str]:
     task = step.task
     risks = [
         f"{task.operation.value} can change external resources; success must be confirmed "
@@ -79,6 +79,13 @@ def risks_for(step: PlanStep) -> list[str]:
         "A failed or ambiguous attempt is never retried automatically; it requires review.",
         "This approval is local and simulated: no identity or authentication is verified.",
     ]
+    if shared_resources:
+        names = ", ".join(f"{item['type']}:{item['id']}" for item in shared_resources)
+        risks.insert(
+            0,
+            f"SHARED RESOURCE: {names} can be used by other resources or files; the change "
+            "reaches beyond this one resource.",
+        )
     return risks
 
 
@@ -91,9 +98,15 @@ def build_request(
     ttl_seconds: int,
     generation: int = 1,
     limits_fingerprint: str | None = None,
+    shared_resources: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """``limits_fingerprint`` binds the request to the limits it was made under (its TTL included)."""
+    """``limits_fingerprint`` binds the request to the limits it was made under (its TTL included).
+
+    ``shared_resources`` lists the affected resources whose type the tool catalog marks as shared
+    (ADR-022); they are shown to the person as a separate field and as the first risk.
+    """
     task = step.task
+    shared = list(shared_resources or [])
     return {
         "schema": REQUEST_SCHEMA,
         "request_id": request_id_for(step, generation),
@@ -108,7 +121,8 @@ def build_request(
         "adapter": task.adapter,
         "resources": [resource.to_dict() for resource in task.resources],
         "expected_changes": step.expected_result,
-        "risks": risks_for(step),
+        "shared_resources": shared,
+        "risks": risks_for(step, shared),
         "requested_by": requested_by,
         "requested_at": format_timestamp(now),
         "expires_at": format_timestamp(now + timedelta(seconds=ttl_seconds)),

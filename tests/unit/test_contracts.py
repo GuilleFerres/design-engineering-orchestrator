@@ -46,7 +46,7 @@ def test_unknown_nested_field_is_rejected():
     assert codes(outcome) == [ErrorCode.INVALID_TASK]
 
 
-@pytest.mark.parametrize("version", ["2.0", "1.1", "0.9"])
+@pytest.mark.parametrize("version", ["2.0", "1.2", "0.9"])
 def test_incompatible_contract_version_is_rejected(version):
     outcome = parse_task(task_doc(contract_version=version))
     assert codes(outcome) == [ErrorCode.UNSUPPORTED_CONTRACT_VERSION]
