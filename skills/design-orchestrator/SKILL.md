@@ -132,8 +132,9 @@ design-orchestrator show-evidence <run_id> --config <config>
    riesgos, huella (`task_fingerprint`) y validez (`expires_at`).
 3. Dile que, si está de acuerdo, ejecute **en su propio terminal** (no en esta sesión) el comando de
    `how_to_decide`, con `--approve` o `--reject` y su nombre en `--by`. Sustituye en él
-   `<project config>` por la ruta real de `--config` (y añade `--global-config` si lo usas). El comando le pedirá escribir
-   los 12 primeros caracteres de la huella.
+   `<project config>` por la ruta real de `--config` (y añade `--global-config` si lo usas). El comando le mostrará la
+   solicitud y le pedirá escribir los 12 primeros caracteres de la huella que aparecen en esa pantalla.
+   No le dictes esos caracteres: tiene que leerlos en su terminal.
 4. Espera a que la persona te diga que ha decidido. Comprueba con `plan-status` el campo `approval`
    del paso: `approved` → vuelve a ejecutar ese paso una vez; `rejected` → detente; `pending` →
    sigue esperando; `expired` → pide una nueva solicitud (vuelve al punto 1) y avisa a la persona;

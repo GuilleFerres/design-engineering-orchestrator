@@ -50,7 +50,7 @@ Dependencia de desarrollo: `pytest`.
 | `ProcessRunner` (timeout, cancelación, límites de salida) | ✅ Implementado | 2 |
 | Diagnóstico `cursor-doctor` (sin inferencia) | ✅ Implementado | 2 |
 | Comandos genéricos de orquestación (planes, límites, aprobaciones locales, evidencias) | ✅ Implementado; probado con simulaciones | 3 |
-| Skill de Claude Code `design-orchestrator` | 🧪 **Implementada; probada solo con simulaciones**, sin sesión real de Claude Code | 3 |
+| Skill de Claude Code `design-orchestrator` | ✅ Implementada; probada con simulaciones y en una sesión real de Claude Code con `MockAdapter` | 3 |
 | Workflows con Figma MCP | Planificado | 4 |
 | Aislamiento, aprobación humana real, retención de evidencias | Planificado | 5 |
 | Instalación multiproyecto (`init`) | Planificado | 6 |

@@ -49,6 +49,7 @@ Rama: `feat/claude-integration` (base f497c70). Entrega: commits por unidades de
 | T12 | S22 | delegado (revisión) | hecho: 5 revisores de solo lectura (B; C; D; A+E+G; F). Sin bloqueos; hallazgos importantes en B, C, D, E y F |
 | T13 | S16–S21 | inline | hecho: una tanda de corrección (RED 34 → GREEN); recomprobación independiente sin bloqueos; restos R1–R3 corregidos (RED 2 → GREEN, 616 en verde) |
 | T14 | S24 | inline | hecho con salvedad: validación final en verde (616); revisión nativa no aprobada (dos falsos positivos de alcance y luego `lens_context_budget_exceeded`); requiere commits por unidades para revisarse |
+| T15 | S2, S7 | inline | hecho: prueba manual en sesión real (`demo-docs`, MockAdapter) y cuatro correcciones; RED 4 → GREEN, 621 en verde |
 
 Ruta inline: no hay unidades paralelas con superficies disjuntas que justifiquen un escritor delegado.
 
@@ -89,3 +90,4 @@ Ruta inline: no hay unidades paralelas con superficies disjuntas que justifiquen
   - CLI: `ValueError` demasiado amplio, etiqueta `internal_error`, pruebas con condición muerta y dependientes del tiempo.
   - skill: comprobación de sincronía en un solo sentido.
   - SECURITY.md: clasificación de controles y una limitación duplicada.
+- L24 (2026-12-09): prueba manual de la skill en una sesión real de Claude Code (proyecto aparte `demo-docs`, `MockAdapter`). Flujo principal `done`; F `usage_limit`, G `invalid_result` con revisión, H código 4 sin ejecutar nada. Rechazo: el primer intento (req-…-01) no se registró porque la terminal de la persona no tenía `XDG_STATE_HOME` y caducó; el segundo (req-…-02) quedó `rejected` y Claude se detuvo sin ejecutar `s2` ni pedir otra aprobación. No vio `approval_rejected` porque la skill se detiene al leer `rejected` en `plan-status` sin relanzar el paso; la guía se ajusta a ese comportamiento. Correcciones (T15): `decide-approval` indica la raíz de evidencias buscada, errata «rejecte», `created_at` desde `date -u` y la skill no dicta la huella. Los permisos los concedió el modo automático. `pytest` 621 passed.

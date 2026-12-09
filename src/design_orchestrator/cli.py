@@ -400,6 +400,12 @@ def _cmd_decide_approval(args: argparse.Namespace, out: TextIO, err: TextIO, std
     store = PlanRunner.store_for(config)
     request = store.request(args.request_id) if _ID_PATTERN.match(args.request_id) else None
     if request is None:
+        # Name the searched root: a terminal without the project's XDG_STATE_HOME looks elsewhere.
+        _diag(
+            f"approval request not found; searched in {config.evidence_root} "
+            "(check XDG_STATE_HOME and --config match the session that requested it)",
+            err,
+        )
         return _invalid_input(out, err, "approval request not found", [ErrorDetail(ErrorCode.INVALID_APPROVAL, "approval request not found")])
     if not stdin.isatty():
         # Not a security boundary: it only stops non-interactive callers (SECURITY.md).
@@ -410,7 +416,7 @@ def _cmd_decide_approval(args: argparse.Namespace, out: TextIO, err: TextIO, std
     for line in _describe_request(request):
         err.write(line + "\n")
     expected = orchestration_approvals.confirmation_code(request)
-    err.write(f"Type the first 12 characters of the task fingerprint to {decision[:-1]} this task: ")
+    err.write(f"Type the first 12 characters of the task fingerprint to {"approve" if args.approve else "reject"} this task: ")
     err.flush()
     typed = stdin.readline().strip()
     if typed != expected:

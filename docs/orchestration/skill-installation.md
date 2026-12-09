@@ -43,7 +43,7 @@ Con un enlace simbólico (`ln -s`) en lugar de `cp -R`, la skill sigue los cambi
 Borra el directorio copiado (`.claude/skills/design-orchestrator` o
 `~/.claude/skills/design-orchestrator`).
 
-## Prueba manual con Claude Code (pendiente de ejecutar)
+## Prueba manual con Claude Code
 
 Pasos reproducibles para comprobar la skill en una sesión real, **solo con `MockAdapter`**. Todo
 se crea en un directorio temporal: no se toca `~/.claude`, este repositorio ni ningún proyecto
@@ -96,7 +96,8 @@ Comprueba que Claude:
    objetivo, los recursos, los riesgos, la huella y la caducidad;
 5. **no** ejecuta `decide-approval`: te pide que lo hagas tú.
 
-En **otra terminal**, con las mismas variables exportadas:
+En **otra terminal**, con las mismas variables exportadas (sin `XDG_STATE_HOME`, `decide-approval`
+busca en `~/.local/state`, responde `approval request not found` e indica la ruta en la que buscó):
 
 ```bash
 export XDG_STATE_HOME="$DEO_TEST/state" PATH="$REPO/.venv/bin:$PATH"
@@ -104,7 +105,7 @@ cd "$DEO_TEST/proyecto"
 design-orchestrator decide-approval <request_id> --approve --by "<tu nombre>" --config design-orchestrator.toml
 ```
 
-Teclea los 12 primeros caracteres de la huella cuando te los pida.
+Teclea los 12 primeros caracteres de la huella que muestra esa pantalla. Claude no debe dictártelos.
 
 Dile a Claude que ya has decidido. Debe comprobar `plan-status`, ejecutar la escritura **una vez**
 (`next_action: verify`), ejecutar el `VERIFY` y terminar con `done`, informando de cada `run_id` y
@@ -121,10 +122,14 @@ reintentar, sin cambiar de modelo o cuenta y sin tocar configuraciones:
 | `/design-orchestrator Ejecuta el plan $DEO_TEST/plans/f-usage-limit.json tal cual --config design-orchestrator.toml --limits orchestration.toml` | F | `usage_limit` |
 | igual con `g-invalid-result.json` | G | `invalid_result` y petición de revisión |
 | igual con `h-escalation.json` | H | `validate-plan` con código 4; no ejecuta nada |
-| Rechaza la aprobación (`--reject`) en el flujo del apartado 3 | C/D | `approval_rejected` |
+| Rechaza la aprobación (`--reject`) en el flujo del apartado 3 | C/D | `plan-status` con `approval: rejected` en el paso; no lo vuelve a ejecutar ni pide otra aprobación |
 
 Sustituye `$DEO_TEST` por la ruta real al escribir la petición: Claude no ve tus variables de
 entorno si no se las das.
+
+En el rechazo, la skill se detiene al leer `rejected` en `plan-status` y no vuelve a lanzar el paso.
+Por eso el código `approval_rejected`, que solo devuelve `run-step`, no aparece, y `last_reason`
+del paso sigue en `approval_required`.
 
 ### 5. Consultar las evidencias
 
@@ -151,5 +156,14 @@ No hay nada más que deshacer: no se instaló nada fuera de `$DEO_TEST`.
 ### Qué anotar
 
 Para cada apartado: si Claude siguió la skill, qué comandos ejecutó, si pidió permisos de más y
-cualquier momento en que intentase saltarse una regla. Hasta que esta prueba se haga, la skill
-sigue **sin probar en una sesión real**.
+cualquier momento en que intentase saltarse una regla.
+
+### Resultado de la prueba del 2026-12-09
+
+Ejecutada en un proyecto de prueba aparte (`demo-docs`), con `MockAdapter`. Todos los casos se
+comportaron como se esperaba: el flujo principal terminó en `done`; F, G y H se detuvieron con
+`usage_limit`, `invalid_result` (con revisión) y código 4 de `validate-plan`; el rechazo se registró
+y Claude se detuvo sin ejecutar la escritura. Observaciones, ya corregidas: la fecha `created_at`
+del plan era inventada, la skill dictaba los caracteres de la confirmación y `decide-approval` no
+decía dónde había buscado una solicitud que no encontraba. Los permisos los concedió el modo
+automático de Claude Code, no la persona uno a uno.

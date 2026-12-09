@@ -30,7 +30,7 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
 | 0 | Fundamentos del proyecto | — | Completada (PR #1) |
 | 1 | Core y contratos | 0 | En revisión (pendiente de la primera ejecución de GitHub Actions) |
 | 2 | Adaptador Cursor CLI | 1 | Cerrada técnicamente (simulaciones); habilitación operativa pendiente (fase 5) |
-| 3 | Integración con Claude Code | 1, 2 | En revisión (simulaciones); prueba manual con Claude Code y separación de privilegios pendientes |
+| 3 | Integración con Claude Code | 1, 2 | En revisión; prueba manual con Claude Code hecha (2026-12-09); separación de privilegios pendiente |
 | 4 | Integración con Figma MCP | 2, 3 | Planificada (desarrollo con simulaciones) |
 | 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada (incluye la habilitación operativa de Cursor CLI) |
 | 6 | Configuración multiproyecto e instalación | 1, 5 | Planificada |
@@ -123,8 +123,8 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   - [x] Un orquestador puede enviar una tarea, recibir un resultado y consultar la evidencia sin acceso directo al ejecutor (comprobado con la CLI y simulaciones).
   - [x] Las operaciones que requieren aprobación quedan en pausa (`BLOCKED` sin ejecutar) hasta que se registra una decisión humana; después, el mismo paso se recupera.
   - [x] Una prueba de aceptación cubre el flujo con simulaciones (`tests/acceptance/test_phase3.py`, ejemplos A–H).
+  - [x] Prueba manual de la skill en una sesión real de Claude Code, con `MockAdapter` (2026-12-09; `docs/orchestration/skill-installation.md`).
 - **Pendiente (no se da por cumplido):**
-  - [ ] Prueba manual de la skill en una sesión real de Claude Code (`docs/orchestration/skill-installation.md`).
   - [ ] Aprobación con identidad y separación de privilegios efectiva: el orquestador puede hoy llegar a los mismos archivos y comandos que la persona (fase 5).
   - [ ] Escrituras reales: bloqueadas hasta la separación de privilegios (fase 5).
   - [ ] Resolución de intentos de resultado desconocido sin intervención humana (ejecutores

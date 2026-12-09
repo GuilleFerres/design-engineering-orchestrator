@@ -25,6 +25,14 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
   (`test_plan_runner.py`) y aceptación (`test_phase3.py`). Solo simulaciones: ninguna prueba inicia
   sesiones de Claude o Cursor.
 
+### Corregido (fase 3 — prueba manual del 2026-12-09)
+
+- `decide-approval` indica en stderr la raíz de evidencias en la que buscó cuando no encuentra la
+  solicitud. La salida JSON no cambia.
+- El texto de confirmación de `decide-approval` decía «rejecte» al rechazar.
+- Skill: `created_at` se toma de la hora actual (`date -u`) y Claude ya no dicta los caracteres de
+  confirmación de la huella.
+
 ### Corregido (fase 3 — revisión de fiabilidad DEO-004-R, ADR-019)
 
 - **Escrituras duplicadas:** el intento se registraba después del despacho y una caída entre ambos

@@ -27,6 +27,7 @@
 |---|---|
 | `plan_id` | Identificador nuevo para cada plan. |
 | `objective` | El objetivo de la persona, en una frase. |
+| `created_at` | La hora actual, obtenida con `date -u +%Y-%m-%dT%H:%M:%SZ`. Nunca la inventes. |
 | `steps[].task` | Una tarea completa y válida (operación y recursos incluidos). |
 | `steps[].depends_on` | Pasos **anteriores** que deben estar completos. |
 | `steps[].expected_result` | Lo que esperas obtener o cambiar. Se muestra en la solicitud de aprobación. |

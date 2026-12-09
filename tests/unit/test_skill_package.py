@@ -97,3 +97,13 @@ def test_results_reference_covers_every_run_step_reason():
 def test_package_contains_no_personal_or_absolute_home_paths():
     for name, text in skill_texts().items():
         assert "/home/" not in text and "~/.claude" not in text, name
+
+
+def test_plan_timestamp_comes_from_the_clock():
+    # Manual test of 2026-12-09: the plan carried an invented created_at.
+    assert "date -u +%Y-%m-%dT%H:%M:%SZ" in (SKILL_DIR / "references" / "planning.md").read_text(encoding="utf-8")
+
+
+def test_skill_does_not_dictate_the_confirmation_characters():
+    # The person must read them on the decide-approval screen, not copy them from the session.
+    assert "No le dictes esos caracteres" in SKILL.read_text(encoding="utf-8")

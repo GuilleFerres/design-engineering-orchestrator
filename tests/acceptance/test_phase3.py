@@ -175,6 +175,21 @@ def test_unknown_request():
     assert code == 3 and "not found" in err
 
 
+@pytest.mark.parametrize("flag, verb", [("--approve", "approve"), ("--reject", "reject")])
+def test_confirmation_prompt_names_the_decision(flag, verb):
+    # Manual test of 2026-12-09: the reject prompt read "to rejecte this task".
+    err = decide(request("cd-write", "s2"), flag)[2]
+    assert f"to {verb} this task: " in err
+
+
+def test_unknown_request_names_the_evidence_root_it_searched(isolated_state):
+    code, document, err = cli("decide-approval", "req-unknown", "--reject", "--by", "Ana", *CONFIG_NO_LIMITS, stdin=TTYInput("x\n"))
+    assert code == 3
+    assert f"searched in {isolated_state / 'design-orchestrator' / 'evidence'}" in err
+    assert "XDG_STATE_HOME" in err
+    assert document == {"errors": [{"code": "INVALID_APPROVAL", "message": "approval request not found"}]}
+
+
 def test_read_steps_need_no_approval_request():
     code, _, err = cli("request-approval", plan("a-read"), "--step", "s1", *CONFIG)
     assert code == 3 and "does not require an approval" in err
