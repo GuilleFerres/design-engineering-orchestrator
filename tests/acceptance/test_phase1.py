@@ -25,7 +25,7 @@ def test_example_tasks_are_valid(path):
 
 def test_example_configs_are_valid():
     for path in (DOCS, READONLY):
-        load_config(path, GLOBAL)
+        load_config(path, GLOBAL, known_catalogs=())
 
 
 def test_example_approval_matches_example_task():
@@ -35,7 +35,7 @@ def test_example_approval_matches_example_task():
 
 
 def harness_for(tmp_path, config_path):
-    config = load_config(config_path, GLOBAL, environ={"XDG_STATE_HOME": str(tmp_path)})
+    config = load_config(config_path, GLOBAL, environ={"XDG_STATE_HOME": str(tmp_path)}, known_catalogs=())
     return Harness(tmp_path, config=config)
 
 

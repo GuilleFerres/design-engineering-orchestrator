@@ -91,6 +91,28 @@
           "description": "Relative paths resolve against the config file directory."
         }
       }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog",
+        "allowed"
+      ],
+      "description": "Since 1.1. Subset of a central tool catalog this project allows (ADR-022). It can only restrict the catalog.",
+      "properties": {
+        "catalog": {
+          "$ref": "urn:design-orchestrator:schema:common#/$defs/identifier"
+        },
+        "allowed": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:design-orchestrator:schema:common#/$defs/toolId"
+          }
+        }
+      }
     }
   }
 }

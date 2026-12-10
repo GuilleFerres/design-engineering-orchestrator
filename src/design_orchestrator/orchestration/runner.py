@@ -428,6 +428,7 @@ class PlanRunner:
             ttl_seconds=self.limits.approval_ttl_seconds,
             generation=generation,
             limits_fingerprint=self.limits.fingerprint(),
+            shared_resources=self._shared_resources(step),
         )
         stored = self.store.create_request(document["request_id"], document)
         return {
@@ -435,6 +436,13 @@ class PlanRunner:
             "status": self._current_request(step)[1],
             "confirmation_code": appr.confirmation_code(stored),
         }
+
+    def _shared_resources(self, step: PlanStep) -> list[dict[str, str]]:
+        """Resources of the step whose type the configured tool catalog marks as shared."""
+        tools = self.config.tools
+        if tools is None:
+            return []
+        return [r.to_dict() for r in step.task.resources if tools.catalog.is_shared(r.type)]
 
     def _latest_generation(self, step: PlanStep) -> tuple[int, dict[str, Any] | None]:
         """The newest request for this exact task, as (generation, request); (0, None) if none."""

@@ -4,13 +4,14 @@ Sistema reutilizable y agnóstico del agente para orquestar agentes de IA en tar
 Claude Code planifica y supervisa; un motor en Python ejecuta, valida y registra; los agentes
 ejecutores (el primero: Cursor CLI con Figma MCP) realizan el trabajo a través de adaptadores independientes.
 
-> **Estado: fase 3 — integración con Claude Code, en revisión.** Claude Code puede actuar como
-> orquestador con la skill `design-orchestrator` y comandos genéricos de la CLI (planes, límites,
-> aprobaciones locales y consulta de evidencias). Todo se ha validado **solo con simulaciones**: no
-> se ha probado todavía en una sesión real de Claude Code. Las escrituras son simuladas, la
-> ejecución real de Cursor CLI sigue **bloqueada** y la aprobación local es una demostración, no
-> una frontera de seguridad (fase 5). La fase 1 sigue en revisión hasta confirmar la primera
-> ejecución de GitHub Actions. No hay Figma MCP ni llamadas de red. Ver
+> **Estado: fase 4 — integración con Figma MCP, en desarrollo.** Las fases 1 a 3 están cerradas
+> técnicamente. Claude Code puede actuar como orquestador con la skill `design-orchestrator` y
+> comandos genéricos de la CLI (planes, límites, aprobaciones locales y consulta de evidencias),
+> probada con simulaciones y en una sesión real de Claude Code con `MockAdapter`. Las escrituras son
+> simuladas, la ejecución real de Cursor CLI sigue **bloqueada** y la aprobación local es una
+> demostración, no una frontera de seguridad (fase 5). Los workflows de Figma (fase 4) funcionan solo
+> con el ejecutor simulado `figma-sim` sobre un archivo JSON local: todavía no hay Figma MCP real ni
+> llamadas de red. Ver
 > [ROADMAP.md](ROADMAP.md#cierre-técnico-y-habilitación-operativa) y
 > [docs/orchestration/](docs/orchestration/README.md).
 
@@ -36,7 +37,7 @@ Dependencia de desarrollo: `pytest`.
 
 | Capacidad | Estado | Fase |
 |---|---|---|
-| Contratos JSON Schema + modelos tipados (versión 1.0) | ✅ Implementado | 1 |
+| Contratos JSON Schema + modelos tipados (versión 1.0; `task`, `adapter-response`, `evidence` y `project-config` en 1.1) | ✅ Implementado | 1, 4 |
 | Configuración global y por proyecto (TOML) con precedencia | ✅ Implementado | 1 |
 | Política de denegación por defecto (`PolicyEngine`) | ✅ Implementado | 1 |
 | Máquina de estados de las tareas | ✅ Implementado | 1 |
@@ -51,7 +52,8 @@ Dependencia de desarrollo: `pytest`.
 | Diagnóstico `cursor-doctor` (sin inferencia) | ✅ Implementado | 2 |
 | Comandos genéricos de orquestación (planes, límites, aprobaciones locales, evidencias) | ✅ Implementado; probado con simulaciones | 3 |
 | Skill de Claude Code `design-orchestrator` | ✅ Implementada; probada con simulaciones y en una sesión real de Claude Code con `MockAdapter` | 3 |
-| Workflows con Figma MCP | Planificado | 4 |
+| Workflows de Figma (`figma-inspect`, `figma-update-text`, `figma-set-variable`), catálogo de herramientas y verificación por comparación | 🧪 Implementado; probado solo con el ejecutor simulado `figma-sim` | 4 |
+| Integración real con Figma MCP | ⛔ Pendiente | 5 |
 | Aislamiento, aprobación humana real, retención de evidencias | Planificado | 5 |
 | Instalación multiproyecto (`init`) | Planificado | 6 |
 | Integración con Design Engineering Skills | Planificado | 7 |

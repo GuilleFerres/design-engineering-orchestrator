@@ -1,6 +1,6 @@
 # ADR-008: Versionado de contratos
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; la regla de versión menor única está sustituida por ADR-021
 - **Fecha:** 2026-12-03
 
 ## Contexto

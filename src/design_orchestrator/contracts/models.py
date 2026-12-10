@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .enums import (
     AuthorizationDecision,
@@ -23,7 +23,10 @@ from .enums import (
     TaskState,
     VerificationStatus,
 )
-from .versioning import CONTRACT_VERSION
+from .versioning import CONTRACT_VERSION, CONTRACT_VERSION_1_1
+
+if TYPE_CHECKING:
+    from ..security.tools import ToolCatalog, ToolPolicy
 
 # --------------------------------------------------------------------------- time helpers
 
@@ -107,11 +110,16 @@ class Task:
     created_at: datetime
     parameters: Mapping[str, Any] = field(default_factory=dict)
     constraints: TaskConstraints = field(default_factory=TaskConstraints)
+    # Since 1.1 (ADR-021, ADR-022): absent from 1.0 documents.
+    tools: tuple[str, ...] = ()
+    expected: Mapping[str, Any] | None = None
+    workflow: tuple[str, str] | None = None
     contract_version: str = CONTRACT_VERSION
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Task:
         constraints = data.get("constraints", {})
+        workflow = data.get("workflow")
         return cls(
             contract_version=data["contract_version"],
             task_id=data["task_id"],
@@ -126,10 +134,13 @@ class Task:
                 rules=tuple(constraints.get("rules", ())),
             ),
             created_at=parse_timestamp(data["created_at"]),
+            tools=tuple(data.get("tools", ())),
+            expected=json.loads(json.dumps(data["expected"])) if "expected" in data else None,
+            workflow=(workflow["id"], workflow["version"]) if workflow else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        document = {
             "contract_version": self.contract_version,
             "task_id": self.task_id,
             "project_id": self.project_id,
@@ -141,6 +152,14 @@ class Task:
             "constraints": self.constraints.to_dict(),
             "created_at": format_timestamp(self.created_at),
         }
+        # 1.1 fields are written only when set, so 1.0 tasks keep their exact fingerprint.
+        if self.tools:
+            document["tools"] = list(self.tools)
+        if self.expected is not None:
+            document["expected"] = json.loads(json.dumps(self.expected))
+        if self.workflow is not None:
+            document["workflow"] = {"id": self.workflow[0], "version": self.workflow[1]}
+        return document
 
     def fingerprint(self) -> str:
         """SHA-256 of the canonical task content. Any change to the task changes it."""
@@ -322,6 +341,8 @@ class Evidence:
     execution_status: ExecutionStatus = ExecutionStatus.NOT_EXECUTED
     verification_status: VerificationStatus = VerificationStatus.NOT_REQUIRED
     errors: list[ErrorDetail] = field(default_factory=list)
+    # Since 1.1 (ADR-021): workflow, tools, impact and comparison outcome; never values.
+    trace: dict[str, Any] | None = None
     contract_version: str = CONTRACT_VERSION
 
     def to_dict(self) -> dict[str, Any]:
@@ -333,8 +354,8 @@ class Evidence:
                 "verification_status": self.verification_status.value,
                 "error_codes": [error.code.value for error in self.errors],
             }
-        return {
-            "contract_version": self.contract_version,
+        document = {
+            "contract_version": self.contract_version if self.trace is None else CONTRACT_VERSION_1_1,
             "run_id": self.run_id,
             "project_id": self.project_id,
             "task_id": self.task_id,
@@ -355,6 +376,9 @@ class Evidence:
             "result": result,
             "errors": [error.to_dict() for error in self.errors],
         }
+        if self.trace is not None:
+            document["trace"] = json.loads(json.dumps(self.trace))
+        return document
 
 
 # --------------------------------------------------------------------------- configuration
@@ -394,6 +418,9 @@ class ProjectConfig:
     allowed_operations: frozenset[Operation] | None = None
     widen_operations: frozenset[Operation] = frozenset()
     evidence_root: str | None = None
+    # Since 1.1 (ADR-022): the tool catalog the project uses and the subset it allows.
+    tool_catalog: str | None = None
+    allowed_tools: tuple[str, ...] = ()
     contract_version: str = CONTRACT_VERSION
 
     @classmethod
@@ -401,6 +428,7 @@ class ProjectConfig:
         execution = data["execution"]
         policy = data["policy"]
         allowed = policy.get("allowed_operations")
+        tools = data.get("tools")
         return cls(
             contract_version=data["contract_version"],
             project_id=data["project_id"],
@@ -421,6 +449,8 @@ class ProjectConfig:
                 for rule in policy["resources"]
             ),
             evidence_root=data.get("evidence", {}).get("root"),
+            tool_catalog=tools["catalog"] if tools else None,
+            allowed_tools=tuple(tools["allowed"]) if tools else (),
         )
 
 
@@ -444,9 +474,13 @@ class EffectiveConfig:
     widened_operations: frozenset[Operation]
     resources: tuple[ResourceRule, ...]
     evidence_root: Path
+    tools: ToolPolicy | None = None
+    # Every reviewed catalog the composition root knows: their resource types are denied unless
+    # the project configures the catalog that owns them (ADR-022, deny by default).
+    known_catalogs: tuple[ToolCatalog, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        document = {
             "project_id": self.project_id,
             "adapter": self.adapter,
             "timeout_seconds": self.timeout_seconds,
@@ -455,3 +489,6 @@ class EffectiveConfig:
             "resources": [rule.to_dict() for rule in self.resources],
             "evidence_root": str(self.evidence_root),
         }
+        if self.tools is not None:
+            document["tools"] = self.tools.to_dict()
+        return document

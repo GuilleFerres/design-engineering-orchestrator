@@ -1,0 +1,23 @@
+# Synthetic read-only project for the SIMULATED Figma file: no write permission at all.
+contract_version = "1.1"
+project_id = "demo-figma-readonly"
+
+[execution]
+adapter = "figma-sim"
+
+[policy]
+allowed_operations = ["READ", "VERIFY"]
+
+[[policy.resources]]
+type = "figma_file"
+id = "FILEKEY1"
+operations = ["READ"]
+
+[[policy.resources]]
+type = "figma_node"
+id = "FILEKEY1/*"
+operations = ["READ", "VERIFY"]
+
+[tools]
+catalog = "figma-mcp"
+allowed = ["get_file", "get_node"]

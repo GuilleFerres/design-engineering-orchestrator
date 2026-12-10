@@ -1,10 +1,9 @@
 # Roadmap
 
 Cada fase termina con una revisión. **Una fase solo comienza cuando se han cumplido y revisado los
-criterios de cierre técnico de la anterior.** Fase actual: **fase 3, en revisión** (desarrollada y
-probada solo con simulaciones). La fase 2 está cerrada técnicamente; la fase 1 sigue **en revisión**
-hasta confirmar la primera ejecución de GitHub Actions (PR #2), y las fases siguientes se desarrollan
-sobre ella por decisión expresa.
+criterios de cierre técnico de la anterior.** Fase actual: **fase 4, en desarrollo**. Las fases 1 a 3
+están cerradas técnicamente y revisadas (2026-12-09); su habilitación operativa pendiente está
+asignada a la fase 5.
 
 ## Cierre técnico y habilitación operativa
 
@@ -28,10 +27,10 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
 | Fase | Nombre | Depende de | Estado |
 |---|---|---|---|
 | 0 | Fundamentos del proyecto | — | Completada (PR #1) |
-| 1 | Core y contratos | 0 | En revisión (pendiente de la primera ejecución de GitHub Actions) |
+| 1 | Core y contratos | 0 | Completada (PR #2; GitHub Actions en verde) |
 | 2 | Adaptador Cursor CLI | 1 | Cerrada técnicamente (simulaciones); habilitación operativa pendiente (fase 5) |
-| 3 | Integración con Claude Code | 1, 2 | En revisión; prueba manual con Claude Code hecha (2026-12-09); separación de privilegios pendiente |
-| 4 | Integración con Figma MCP | 2, 3 | Planificada (desarrollo con simulaciones) |
+| 3 | Integración con Claude Code | 1, 2 | Cerrada técnicamente (PR #3; prueba manual con Claude Code el 2026-12-09); separación de privilegios pendiente (fase 5) |
+| 4 | Integración con Figma MCP | 2, 3 | En desarrollo (simulaciones) |
 | 5 | Seguridad, aislamiento y observabilidad | 1–4 | Planificada (incluye la habilitación operativa de Cursor CLI) |
 | 6 | Configuración multiproyecto e instalación | 1, 5 | Planificada |
 | 7 | Integración con Design Engineering Skills | 3, 6 | Planificada |
@@ -72,7 +71,7 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   - [x] Las escrituras y operaciones destructivas se deniegan salvo que la política las permita y haya una aprobación registrada (probado).
   - [x] Cada tarea produce un registro de evidencia; los secretos nunca aparecen en los logs (probado).
   - [x] El core no importa ningún adaptador concreto ni hace referencia a ningún agente o herramienta específicos (probado).
-  - [ ] La integración continua ejecuta las pruebas en las versiones de Python soportadas (workflow creado; pendiente de su primera ejecución en GitHub).
+  - [x] La integración continua ejecuta las pruebas en las versiones de Python soportadas (Python 3.11 y 3.12 en GitHub Actions, en verde desde la PR #2).
   - [x] El enfoque de validación con JSON Schema se decide mediante un ADR (ADR-007).
 
 ## Fase 2 — Adaptador Cursor CLI
@@ -142,9 +141,11 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   se produce en proyectos consumidores, con configuración y aprobación explícitas. El cierre técnico
   se hace con simulaciones; el uso real depende de la habilitación operativa de la fase 5.
 - **Criterios de aceptación:**
-  - [ ] Los workflows de lectura se ejecutan sin permiso de escritura.
-  - [ ] Los workflows de escritura requieren aprobación y se verifican releyendo el resultado; no hay reintentos sin verificación.
-  - [ ] Las operaciones destructivas en Figma se deniegan por defecto (probado).
+  - [x] Los workflows de lectura se ejecutan sin permiso de escritura (simulado; `tests/acceptance/test_phase4.py`).
+  - [x] Los workflows de escritura requieren aprobación y se verifican releyendo el resultado; no hay reintentos sin verificación (simulado; ADR-021).
+  - [x] Las operaciones destructivas en Figma se deniegan por defecto (probado en plan, motor y catálogo).
+- **Estado (2026-12-09):** criterios cumplidos con simulaciones (ADR-020 a ADR-022), pendiente de la
+  revisión de la persona. La integración real con Figma MCP queda para la fase 5, con el aislamiento.
 
 ## Fase 5 — Seguridad, aislamiento y observabilidad
 
@@ -162,6 +163,8 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   - [ ] Los ejecutores se ejecutan con el mínimo privilegio en el mecanismo de aislamiento elegido.
   - [ ] El JSON real de Cursor CLI se comprueba en una ejecución controlada, dentro del aislamiento y con aprobación humana previa; parser y fixtures se actualizan con capturas reales marcadas como tales.
   - [ ] Los criterios de habilitación operativa de la fase 2 se cumplen y la ejecución real se habilita mediante un ADR, con aprobación humana.
+  - [ ] La huella de `expected` en las evidencias usa HMAC con una clave local que no viaja con la evidencia (hallazgo R1-002 de la fase 4).
+  - [ ] La relectura de `VERIFY` sobre Figma la hace un lector independiente del ejecutor, con sus propias credenciales de solo lectura.
 
 ## Fase 6 — Configuración multiproyecto e instalación
 

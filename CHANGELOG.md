@@ -6,7 +6,45 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
-### Añadido (fase 3 — integración con Claude Code, en revisión)
+### Añadido (fase 4 — workflows de Figma, simulados)
+
+- ADR-020 (workflows), ADR-021 (verificación por comparación y versión menor por contrato; sustituye
+  en parte a ADR-008) y ADR-022 (tipos de recurso de Figma y catálogo de herramientas).
+- Versión menor por contrato: `task`, `adapter-response`, `evidence` y `project-config` admiten 1.1;
+  los documentos 1.0 se siguen aceptando. Campos nuevos: `tools`, `expected` (solo `VERIFY`) y
+  `workflow` en la tarea; `observed` en la respuesta del adaptador; `trace` (sin valores) en la
+  evidencia; sección `[tools]` en la configuración del proyecto.
+- El motor compara `expected` con `observed`: si no coinciden, el `VERIFY` queda en
+  `REQUIRES_REVIEW` aunque el ejecutor afirme `verified: true`.
+- Catálogo genérico de herramientas (`security/tools.py`) y catálogo `figma-mcp` 1.0: seis tipos de
+  recurso (tres operativos), denegación por defecto, un proyecto solo puede restringirlo.
+- Ejecutor simulado `figma-sim` (`adapters/figma/`) sobre un fixture JSON local; opción
+  `--figma-fixture`.
+- Workflows `figma-inspect`, `figma-update-text` y `figma-set-variable`; comandos `list-workflows` y
+  `build-plan`. Las solicitudes de aprobación marcan los recursos compartidos (`shared_resources`).
+- Proyectos de ejemplo `demo-figma` y `demo-figma-readonly`, fixture `examples/figma/`, skill
+  actualizada (`references/workflows.md`) y pruebas de aceptación `test_phase4.py`.
+
+### Cambiado (fase 4)
+
+- Una tarea `"1.1"` ya no se rechaza con `UNSUPPORTED_CONTRACT_VERSION` (ADR-021).
+- `core.config.load_config` y `merge` exigen `known_catalogs` de forma explícita (sin valor por
+  defecto), para que ningún llamador omita sin querer la denegación de tipos de recurso de catálogo.
+- El aviso `VERIFICATION_REQUIRED` por discrepancia solo se añade si el ejecutor afirma `verified: true`.
+
+### Corregido (fase 4 — revisión previa al merge)
+
+- `build-plan` admite `--input-json NOMBRE=JSON` para pasar números y booleanos: con `--input`, todo
+  valor es texto y una variable numérica o booleana de `figma-set-variable` cambiaba de tipo sin que
+  `VERIFY` lo detectara (aviso R3 de la revisión de la fase 4). Se rechazan `null`, listas, objetos y
+  números no finitos.
+
+### Documentación (cierre de fases, 2026-12-09)
+
+- Fase 1 completada (GitHub Actions en verde en Python 3.11 y 3.12) y fase 3 cerrada técnicamente;
+  su habilitación operativa sigue asignada a la fase 5. Comienza la fase 4.
+
+### Añadido (fase 3 — integración con Claude Code)
 
 - ADR-017 (skill de Claude Code + CLI; sin servidor MCP ni SDK de modelos) y ADR-018 (planes,
   límites de orquestación y solicitudes de aprobación).

@@ -1,0 +1,17 @@
+# Orchestration limits for the synthetic demo-figma project (ADR-018).
+config_version = "1.0"
+project_id = "demo-figma"
+
+[limits]
+max_tasks = 5
+max_steps = 10
+max_duration_seconds = 900
+allowed_operations = ["READ", "WRITE", "VERIFY"]
+resources = [
+  { type = "figma_file", id = "FILEKEY1" },
+  { type = "figma_node", id = "FILEKEY1/*" },
+  { type = "figma_variable", id = "FILEKEY1/*" },
+]
+
+[approvals]
+ttl_seconds = 900

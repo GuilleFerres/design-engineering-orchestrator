@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from ..contracts.enums import ErrorCode
 from ..contracts.models import AgentCapabilities, EffectiveConfig, ErrorDetail, Task
+from .tools import evaluate_tools
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,8 @@ class PolicyEngine:
         """Return the first denial found, or an allow decision.
 
         Checks, in order: project, adapter, operation permission, adapter capabilities,
-        authorized resources. WRITE and DESTRUCTIVE always require an approval.
+        authorized resources, and the tool rules of the configured catalog (ADR-022). WRITE and
+        DESTRUCTIVE always require an approval.
         """
         config = self._config
         requires_approval = task.operation.mutates_external_state
@@ -77,4 +79,7 @@ class PolicyEngine:
                     f"{task.operation.value}",
                     f"/resources/{index}",
                 )
+        problem = evaluate_tools(task, config.tools, config.known_catalogs)
+        if problem is not None:
+            return PolicyDecision(False, requires_approval, (problem,))
         return PolicyDecision(True, requires_approval)

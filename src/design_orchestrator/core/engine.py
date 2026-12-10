@@ -7,6 +7,7 @@ and never runs tasks in parallel. It does not import concrete adapters: they com
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import uuid
@@ -34,12 +35,15 @@ from ..contracts.models import (
     StateEntry,
     Task,
     TaskResult,
+    canonical_json,
     format_timestamp,
 )
 from ..contracts.parsing import check_document, parse_task
+from ..contracts.versioning import minor_of
 from ..security.approvals import ApprovalProvider, check_approval
 from ..security.policy import PolicyEngine
 from ..security.redaction import sanitize_message
+from ..security.tools import impact_of
 from .evidence import EvidenceError, EvidenceStore
 from .lifecycle import TaskLifecycle
 
@@ -52,6 +56,19 @@ def utc_now() -> datetime:
 
 def _error(code: ErrorCode, message: str, path: str | None = None) -> ErrorDetail:
     return ErrorDetail(code, message, path)
+
+
+def _matches(expected: Any, observed: Any) -> bool:
+    """``expected`` is contained in ``observed`` (ADR-021).
+
+    Objects match when every expected key is observed with a matching value (extra observed keys
+    are ignored); any other value must be canonically equal, so lists compare whole and in order.
+    """
+    if isinstance(expected, dict):
+        return isinstance(observed, dict) and all(
+            key in observed and _matches(value, observed[key]) for key, value in expected.items()
+        )
+    return canonical_json(expected) == canonical_json(observed)
 
 
 @dataclass
@@ -146,6 +163,8 @@ class Engine:
         run.evidence.operation = task.operation
         run.evidence.adapter = task.adapter
         run.evidence.resources = task.resources
+        if (minor_of(task.contract_version) or 0) >= 1:
+            run.evidence.trace = self._trace(task)
 
         run.lifecycle.transition(S.AUTHORIZING)
         try:
@@ -181,6 +200,22 @@ class Engine:
             return self._finish(run, S.FAILED)
 
         return self._dispatch(run, task, adapter, approval_id)
+
+    def _trace(self, task: Task) -> dict[str, Any]:
+        """Value-free trace of a 1.1 task (ADR-021): references, classes and fingerprints only."""
+        tools = self._config.tools
+        catalog = tools.catalog if tools is not None else None
+        expected = None
+        if task.expected is not None:
+            expected = hashlib.sha256(canonical_json(task.expected).encode("utf-8")).hexdigest()
+        return {
+            "workflow": {"id": task.workflow[0], "version": task.workflow[1]} if task.workflow else None,
+            "tool_catalog": {"id": catalog.catalog_id, "version": catalog.version} if catalog else None,
+            "tools": list(task.tools),
+            "impact": impact_of(task, catalog),
+            "comparison": "NOT_APPLICABLE",
+            "expected_fingerprint": expected,
+        }
 
     def _check_approval(self, run: _Run, task: Task) -> str | None:
         """Return the approval id if a valid, unused approval exists; record why otherwise."""
@@ -268,6 +303,15 @@ class Engine:
             problems = [
                 _error(ErrorCode.INVALID_RESULT, "VERIFY response must state 'verified'", "/verified")
             ]
+        if (
+            not problems
+            and task.expected is not None
+            and raw["outcome"] != AdapterOutcome.FAILED.value
+            and "observed" not in raw
+        ):
+            problems = [
+                _error(ErrorCode.INVALID_RESULT, "VERIFY with 'expected' must return 'observed'", "/observed")
+            ]
         if problems:
             run.execution = ExecutionStatus.FAILED
             for problem in problems:
@@ -295,10 +339,26 @@ class Engine:
                 run.verification = VerificationStatus.PENDING
             return S.REQUIRES_REVIEW
         if task.operation is Operation.VERIFY:
-            if raw["verified"]:
+            matched = True
+            if task.expected is not None:
+                # The engine decides from what was re-read, not from the executor's claim.
+                matched = _matches(task.expected, raw["observed"])
+                if run.evidence.trace is not None:
+                    run.evidence.trace["comparison"] = "MATCHED" if matched else "MISMATCHED"
+            if raw["verified"] and matched:
                 run.verification = VerificationStatus.VERIFIED
                 return S.COMPLETED
             run.verification = VerificationStatus.FAILED
+            if raw["verified"] and not matched:
+                # The executor's claim is contradicted by what it re-read (ADR-021).
+                run.fail(
+                    _error(
+                        ErrorCode.VERIFICATION_REQUIRED,
+                        "the observed state does not match the expected state; review it, "
+                        "nothing is retried",
+                        "/observed",
+                    )
+                )
             return S.REQUIRES_REVIEW
         if mutating:
             # Technical success is not proof of the external effect.

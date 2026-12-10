@@ -7,19 +7,25 @@ Precedence (see ADR-004 and docs/architecture/configuration.md):
   narrow it freely. Enabling an operation beyond the ceiling requires listing it in
   ``policy.widen_operations``; otherwise the configuration is rejected (no silent widening).
 * Unknown keys, wrong types, and unsupported ``contract_version`` values are rejected.
+* Tools (``project-config`` 1.1): a project chooses a subset of a central catalog; it can never
+  add tools, enable non-authorizable ones, or exceed its allowed operations (ADR-022).
 """
 
 from __future__ import annotations
 
 import os
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from ..contracts.enums import ErrorCode, Operation
 from ..contracts.models import EffectiveConfig, ErrorDetail, GlobalConfig, ProjectConfig
 from ..contracts.parsing import check_document
+from ..security.tools import ToolCatalog, ToolPolicy, check_project_tools
+
+# Resolves a catalog id to a reviewed tool catalog, or None if unknown (ADR-022).
+CatalogResolver = Callable[[str], "ToolCatalog | None"]
 
 DEFAULT_TIMEOUT_SECONDS = 60
 DEFAULT_ALLOWED_OPERATIONS = frozenset({Operation.READ, Operation.VERIFY})
@@ -104,8 +110,15 @@ def parse_project_config(data: Any) -> ProjectConfig:
     return ProjectConfig.from_dict(data)
 
 
-def merge(project: ProjectConfig, global_config: GlobalConfig, base_dir: Path) -> EffectiveConfig:
-    """Apply precedence rules and the no-silent-widening rule."""
+def merge(
+    project: ProjectConfig,
+    global_config: GlobalConfig,
+    base_dir: Path,
+    catalogs: CatalogResolver | None = None,
+    *,
+    known_catalogs: Iterable[ToolCatalog],
+) -> EffectiveConfig:
+    """Apply precedence rules, the no-silent-widening rule, and the tool catalog restriction."""
     names = lambda ops: ", ".join(sorted(op.value for op in ops))  # noqa: E731
 
     if project.widen_operations and project.allowed_operations is None:
@@ -143,6 +156,7 @@ def merge(project: ProjectConfig, global_config: GlobalConfig, base_dir: Path) -
         if project.evidence_root is not None
         else global_config.evidence_root
     )
+    tools = _tool_policy(project, allowed, catalogs)
     return EffectiveConfig(
         project_id=project.project_id,
         adapter=project.adapter,
@@ -151,7 +165,23 @@ def merge(project: ProjectConfig, global_config: GlobalConfig, base_dir: Path) -
         widened_operations=beyond_ceiling,
         resources=project.resources,
         evidence_root=evidence_root,
+        tools=tools,
+        known_catalogs=tuple(known_catalogs),
     )
+
+
+def _tool_policy(
+    project: ProjectConfig, allowed: frozenset[Operation], catalogs: CatalogResolver | None
+) -> ToolPolicy | None:
+    if project.tool_catalog is None:
+        return None
+    catalog = catalogs(project.tool_catalog) if catalogs is not None else None
+    if catalog is None:
+        raise _invalid(f"unknown tool catalog: {project.tool_catalog}", "/tools/catalog")
+    problems = check_project_tools(catalog, project.allowed_tools, allowed)
+    if problems:
+        raise ConfigError(problems)
+    return ToolPolicy(catalog, frozenset(project.allowed_tools))
 
 
 def load_config(
@@ -159,8 +189,16 @@ def load_config(
     global_path: Path | None = None,
     *,
     environ: Mapping[str, str] | None = None,
+    catalogs: CatalogResolver | None = None,
+    known_catalogs: Iterable[ToolCatalog],
 ) -> EffectiveConfig:
-    """Load and merge the global and project layers into the configuration the engine enforces."""
+    """Load and merge the global and project layers into the configuration the engine enforces.
+
+    ``catalogs`` resolves the tool catalog a project names; without it, naming one is invalid.
+    ``known_catalogs`` are all reviewed catalogs; their resource types are denied in projects that
+    do not configure the owning catalog. It has no default on purpose: a caller that forgets it
+    would silently skip that rule, so it must pass the catalogs (or ``()``) explicitly.
+    """
     global_config = load_global_config(global_path, environ=environ)
     project = parse_project_config(read_toml(project_path))
-    return merge(project, global_config, project_path.parent)
+    return merge(project, global_config, project_path.parent, catalogs, known_catalogs=known_catalogs)

@@ -1,8 +1,10 @@
-# Contratos (versión 1.0)
+# Contratos (versiones 1.0 y 1.1)
 
 Cada contrato tiene un **JSON Schema** (fuente de verdad) en `src/design_orchestrator/schemas/` y un
 **modelo tipado** en `design_orchestrator.contracts`. Todos llevan `contract_version` (ADR-008) y
-rechazan campos desconocidos.
+rechazan campos desconocidos. Cada contrato tiene su propia versión menor (ADR-021): `task`,
+`adapter-response`, `evidence` y `project-config` admiten `1.1`; el resto, `1.0`. Un documento que
+use un campo de 1.1 debe declarar `1.1`.
 
 | Contrato | Esquema | Modelo | Quién lo produce | Estado |
 |---|---|---|---|---|
@@ -26,7 +28,7 @@ modelos y enumeraciones coinciden.
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `contract_version` | `"1.0"` | Obligatorio |
+| `contract_version` | `"1.0"` o `"1.1"` | Obligatorio; `"1.1"` si usa `tools`, `expected` o `workflow` |
 | `task_id` | identificador | `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` |
 | `project_id` | identificador de proyecto | `^[a-z0-9][a-z0-9-]{0,62}$`; debe coincidir con la configuración |
 | `operation` | `READ` · `WRITE` · `VERIFY` · `DESTRUCTIVE` | |
@@ -36,6 +38,9 @@ modelos y enumeraciones coinciden.
 | `parameters` | objeto (opcional) | Específico del adaptador; nunca se guarda en evidencias |
 | `constraints` | `{timeout_seconds?, rules?}` (opcional) | `timeout_seconds` solo puede **reducir** el configurado; `rules` es orientación para el ejecutor, no un control de seguridad |
 | `created_at` | fecha RFC 3339 con zona | |
+| `tools` | lista de identificadores de herramienta (1.1, opcional) | Las autoriza el motor contra el catálogo y la configuración del proyecto (ADR-022). Obligatoria en tareas sobre recursos de un catálogo |
+| `expected` | objeto (1.1, opcional, solo `VERIFY`) | Lo que debe observarse al releer; el motor lo compara con `observed` (ADR-021). Nunca se guarda en evidencias, solo su huella |
+| `workflow` | `{id, version}` (1.1, opcional) | Workflow que generó la tarea (ADR-020) |
 
 No existe campo de aprobación: una tarea no puede autorizarse a sí misma.
 
@@ -103,6 +108,19 @@ tarea ya se había despachado.
 `INVALID_APPROVAL` (existe pero no vale) llevan a acciones distintas; `PERMISSION_DENIED` (política
 del proyecto) y `UNSUPPORTED_OPERATION` (capacidad del adaptador) también. `VERIFICATION_REQUIRED`
 se mantiene como aviso explícito. No se han añadido códigos nuevos.
+
+## Novedades de la versión 1.1 (ADR-021)
+
+- `adapter-response` 1.1 añade `observed`: lo que el ejecutor releyó. Obligatorio si la tarea lleva
+  `expected`; si falta, el resultado es `INVALID_RESULT`.
+- Comparación por contención: cada clave de `expected` debe existir en `observed` con un valor que
+  coincida (los objetos, de forma recursiva; el resto, en JSON canónico). Si no coincide, el `VERIFY`
+  termina en `REQUIRES_REVIEW` con verificación `FAILED` y un aviso `VERIFICATION_REQUIRED`, aunque
+  el ejecutor diga `verified: true`.
+- `evidence` 1.1 añade `trace` para las tareas 1.1: `workflow`, `tool_catalog`, `tools`, `impact`
+  (`read`, `local_write`, `shared_write`, `destructive`; lo calcula el motor), `comparison`
+  (`MATCHED`, `MISMATCHED`, `NOT_APPLICABLE`) y `expected_fingerprint`. Nunca valores.
+- `project-config` 1.1 añade `[tools]` (ver [configuración](configuration.md#herramientas)).
 
 ## Límites de la versión 1.0
 

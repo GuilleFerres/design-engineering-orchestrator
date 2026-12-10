@@ -41,6 +41,20 @@
         }
       }
     },
-    "created_at": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timestamp" }
+    "created_at": { "$ref": "urn:design-orchestrator:schema:common#/$defs/timestamp" },
+    "tools": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/toolList",
+      "description": "Since 1.1. Tools the executor may use for this task; authorized by the engine against the tool catalog (ADR-022)."
+    },
+    "expected": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "description": "Since 1.1, VERIFY only. What the re-read must observe; compared by the engine (ADR-021). Never stored in evidence, only its fingerprint."
+    },
+    "workflow": {
+      "$ref": "urn:design-orchestrator:schema:common#/$defs/versionedRef",
+      "description": "Since 1.1. Workflow and version that generated the task (ADR-020)."
+    }
   }
 }
