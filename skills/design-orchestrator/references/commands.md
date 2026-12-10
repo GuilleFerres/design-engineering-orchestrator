@@ -19,7 +19,7 @@ configuración.
 | `decide-approval <request_id> --approve/--reject --by <nombre>` | **Solo una persona**, en un terminal interactivo. | decisión (una sola vez) |
 | `show-evidence <run_id>` | Evidencia de una ejecución del proyecto. | nada |
 | `list-workflows` | Workflows disponibles: identificador, versión, impacto y entradas. | nada |
-| `build-plan --workflow <id> --project-id <id> --input NOMBRE=VALOR...` | Genera el plan de un workflow (stdout). No concede nada. | nada |
+| `build-plan --workflow <id> --project-id <id> --input NOMBRE=VALOR... [--input-json NOMBRE=JSON...]` | Genera el plan de un workflow (stdout). No concede nada. `--input` siempre es texto; usa `--input-json` para números y booleanos. | nada |
 | `validate-task`, `validate-config` | Comandos de la fase 1. | nada |
 
 No uses `run` para orquestar: su opción `--approvals` acepta aprobaciones simuladas sin decisión

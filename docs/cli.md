@@ -26,7 +26,7 @@ Se instala con el paquete (`pip install -e ".[dev]"`) y también puede ejecutars
 | `design-orchestrator decide-approval SOLICITUD (--approve\|--reject) --by NOMBRE --config PROYECTO.toml` | Una **persona**, en un terminal interactivo, registra su única decisión |
 | `design-orchestrator show-evidence RUN_ID --config PROYECTO.toml` | Muestra la evidencia de una ejecución del proyecto configurado |
 | `design-orchestrator list-workflows` | Lista los workflows: identificador, versión, impacto y entradas. No lee configuración |
-| `design-orchestrator build-plan --workflow ID --project-id ID [--adapter ID] --input NOMBRE=VALOR...` | Genera el plan de un workflow (adaptador por defecto: `figma-sim`). No concede ni ejecuta nada |
+| `design-orchestrator build-plan --workflow ID --project-id ID [--adapter ID] --input NOMBRE=VALOR... [--input-json NOMBRE=JSON...]` | Genera el plan de un workflow (adaptador por defecto: `figma-sim`). No concede ni ejecuta nada. `--input` siempre pasa texto; `--input-json` pasa una cadena, un número o un booleano JSON (por ejemplo, `value=8` o `value=true`) |
 
 `OPCIONES` de orquestación: `--global-config GLOBAL.toml`, `--limits ORQUESTACION.toml` (límites;
 valores por defecto si se omite), `--adapter-config CURSOR.toml` y `--figma-fixture FIXTURE.json`
@@ -169,6 +169,9 @@ design-orchestrator request-approval /tmp/plan.json --step write $C
 design-orchestrator run-step /tmp/plan.json --step write $C
 design-orchestrator run-step /tmp/plan.json --step verify $C
 ```
+
+Para una variable numérica o booleana usa `--input-json value=8` o `--input-json value=true`: con
+`--input value=8` el valor se escribiría como el texto `"8"`.
 
 Genera el plan una sola vez: cada `build-plan` lleva otra `created_at` y un plan ya empezado no puede
 cambiar. Si lo releído no coincide con lo esperado, `verify` termina en `REQUIRES_REVIEW` y no se

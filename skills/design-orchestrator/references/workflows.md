@@ -16,7 +16,7 @@ y un plan ya empezado no puede cambiar.
 |---|---|---|---|
 | `figma-inspect` | lectura | `file_key`; opcional uno de `node_id` o `variable_id` | `read` |
 | `figma-update-text` | escritura localizada (un nodo de texto) | `file_key`, `node_id`, `text` | `read` → `write` → `verify` |
-| `figma-set-variable` | escritura **compartida** (una variable que usan otros nodos o archivos) | `file_key`, `variable_id`, `value` | `read` → `write` → `verify` |
+| `figma-set-variable` | escritura **compartida** (una variable que usan otros nodos o archivos) | `file_key`, `variable_id`, `value` (número o booleano con `--input-json`) | `read` → `write` → `verify` |
 
 ## Reglas
 

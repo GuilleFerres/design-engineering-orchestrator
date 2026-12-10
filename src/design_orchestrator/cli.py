@@ -656,7 +656,12 @@ def build_parser() -> argparse.ArgumentParser:
     plan.add_argument("--project-id", required=True, help="project_id of the plan and its tasks")
     plan.add_argument("--adapter", default=DEFAULT_ADAPTER, help=f"adapter of the tasks (default: {DEFAULT_ADAPTER})")
     plan.add_argument(
-        "--input", action="append", default=[], metavar="NAME=VALUE", help="workflow input; repeat for each one"
+        "--input", action="append", default=[], metavar="NAME=VALUE",
+        help="workflow input, always taken as text; repeat for each one",
+    )
+    plan.add_argument(
+        "--input-json", action="append", default=[], metavar="NAME=JSON",
+        help="workflow input given as a JSON string, number or boolean (for example value=8 or value=true)",
     )
     plan.set_defaults(handler=_cmd_build_plan)
     return parser
@@ -674,15 +679,36 @@ def _cmd_list_workflows(args: argparse.Namespace, out: TextIO, err: TextIO, stdi
     return EXIT_OK
 
 
+def _reject_constant(token: str) -> Any:
+    raise ValueError(f"non-finite number {token}")
+
+
+def _json_scalar(name: str, raw: str) -> tuple[Any, str | None]:
+    """Parse one --input-json value; only a JSON string, number or boolean is accepted."""
+    try:
+        value = json.loads(raw, parse_constant=_reject_constant)
+    except ValueError:
+        return None, f"input {name} is not valid JSON"
+    if not isinstance(value, (str, int, float, bool)):
+        return None, f"input {name} must be a JSON string, number or boolean"
+    return value, None
+
+
 def _cmd_build_plan(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
-    inputs: dict[str, str] = {}
-    for item in args.input:
+    inputs: dict[str, Any] = {}
+    items = [(item, False) for item in args.input] + [(item, True) for item in args.input_json]
+    for item, is_json in items:
         name, sep, value = item.partition("=")
+        problem, parsed_value = None, None
         if not sep or not name:
-            return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, "inputs are NAME=VALUE")])
-        if name in inputs:
-            return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, f"input {name} given twice")])
-        inputs[name] = value
+            problem = "inputs are NAME=VALUE"
+        elif name in inputs:
+            problem = f"input {name} given twice"
+        elif is_json:
+            parsed_value, problem = _json_scalar(name, value)
+        if problem is not None:
+            return _invalid_input(out, err, "plan not built", [ErrorDetail(ErrorCode.INVALID_TASK, problem)])
+        inputs[name] = parsed_value if is_json else value
     try:
         plan = build_plan(
             args.workflow, inputs, project_id=args.project_id, adapter=args.adapter, now=datetime.now(timezone.utc)

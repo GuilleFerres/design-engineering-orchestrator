@@ -32,6 +32,13 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
   defecto), para que ningún llamador omita sin querer la denegación de tipos de recurso de catálogo.
 - El aviso `VERIFICATION_REQUIRED` por discrepancia solo se añade si el ejecutor afirma `verified: true`.
 
+### Corregido (fase 4 — revisión previa al merge)
+
+- `build-plan` admite `--input-json NOMBRE=JSON` para pasar números y booleanos: con `--input`, todo
+  valor es texto y una variable numérica o booleana de `figma-set-variable` cambiaba de tipo sin que
+  `VERIFY` lo detectara (aviso R3 de la revisión de la fase 4). Se rechazan `null`, listas, objetos y
+  números no finitos.
+
 ### Documentación (cierre de fases, 2026-12-09)
 
 - Fase 1 completada (GitHub Actions en verde en Python 3.11 y 3.12) y fase 3 cerrada técnicamente;

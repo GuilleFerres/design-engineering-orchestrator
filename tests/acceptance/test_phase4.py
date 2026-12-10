@@ -335,6 +335,78 @@ def test_build_plan_rejects_bad_inputs():
     assert code == 3 and "missing input: text" in result["errors"][0]["message"]
 
 
+VARIABLE_INPUTS = ("--input", "file_key=FILEKEY1", "--input", "variable_id=VariableID:1:4")
+
+
+def build_variable_plan(*value_args):
+    return cli("build-plan", "--workflow", "figma-set-variable", "--project-id", "demo-figma",
+               *VARIABLE_INPUTS, *value_args)
+
+
+def written_and_expected(plan):
+    steps = {s["step_id"]: s["task"] for s in plan["steps"]}
+    return steps["write"]["parameters"]["value"], steps["verify"]["expected"][VARIABLE]["value"]
+
+
+def test_build_plan_plain_input_is_always_text():
+    code, plan, _ = build_variable_plan("--input", "value=8")
+    assert code == 0 and written_and_expected(plan) == ("8", "8")
+
+
+@pytest.mark.parametrize("raw, value", [("8", 8), ("0.5", 0.5), ("true", True), ('"#FF0000"', "#FF0000")])
+def test_build_plan_json_input_keeps_the_scalar_type(raw, value):
+    # Review finding R3-cli-variable-value-always-string: numbers and booleans must not become text.
+    code, plan, _ = build_variable_plan("--input-json", f"value={raw}")
+    assert code == 0
+    written, expected = written_and_expected(plan)
+    assert (written, expected) == (value, value) and type(written) is type(value) and type(expected) is type(value)
+
+
+def test_numeric_variable_is_written_and_verified_with_its_type(tmp_path, fixture):
+    project = Project(tmp_path, fixture)
+    code, plan, _ = build_variable_plan("--input-json", "value=8")
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(plan), encoding="utf-8")
+    project.run(path, "read")
+    project.approve(path, "write")
+    assert project.run(path, "write")[0] == 6
+    code, report, _ = project.run(path, "verify")
+    assert code == 0 and report["result"]["verification_status"] == "VERIFIED"
+    stored = json.loads(fixture.read_text())["files"]["FILEKEY1"]["variables"]["VariableID:1:4"]["value"]
+    assert stored == 8 and type(stored) is int
+
+
+@pytest.mark.parametrize("raw, words", [
+    ("[1]", "must be a JSON string, number or boolean"),
+    ("null", "must be a JSON string, number or boolean"),
+    ('{"a": 1}', "must be a JSON string, number or boolean"),
+    ("NaN", "is not valid JSON"),
+    ("nope", "is not valid JSON"),
+])
+def test_build_plan_json_input_rejects_what_is_not_a_scalar(raw, words):
+    code, result, _ = build_variable_plan("--input-json", f"value={raw}")
+    assert code == 3 and words in result["errors"][0]["message"]
+
+
+def test_json_input_for_a_text_only_input_is_rejected():
+    code, result, _ = cli("build-plan", "--workflow", "figma-update-text", "--project-id", "demo-figma",
+                          "--input", "file_key=FILEKEY1", "--input", "node_id=1:2", "--input-json", "text=true")
+    assert code == 3 and "input text must be a string" in result["errors"][0]["message"]
+
+
+@pytest.mark.parametrize("args, words", [
+    (("--input", "value"), "inputs are NAME=VALUE"),
+    (("--input", "=8"), "inputs are NAME=VALUE"),
+    (("--input-json", "value"), "inputs are NAME=VALUE"),
+    (("--input", "value=1", "--input", "value=2"), "input value given twice"),
+    (("--input", "value=1", "--input-json", "value=2"), "input value given twice"),
+])
+def test_build_plan_rejects_malformed_or_repeated_inputs(args, words):
+    # Review finding R3-build-plan-input-parsing-untested.
+    code, result, _ = build_variable_plan(*args)
+    assert code == 3 and words in result["errors"][0]["message"]
+
+
 def test_omitting_tools_section_never_bypasses_the_tool_rules(tmp_path, fixture):
     # Verifier finding: a project without [tools] must not reach the executor with Figma resources.
     config = tmp_path / "no-tools.toml"
