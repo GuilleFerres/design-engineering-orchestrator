@@ -163,6 +163,8 @@ mantienen como pendientes en la fase de origen y se asignan explícitamente a la
   - [ ] Los ejecutores se ejecutan con el mínimo privilegio en el mecanismo de aislamiento elegido.
   - [ ] El JSON real de Cursor CLI se comprueba en una ejecución controlada, dentro del aislamiento y con aprobación humana previa; parser y fixtures se actualizan con capturas reales marcadas como tales.
   - [ ] Los criterios de habilitación operativa de la fase 2 se cumplen y la ejecución real se habilita mediante un ADR, con aprobación humana.
+  - [ ] La huella de `expected` en las evidencias usa HMAC con una clave local que no viaja con la evidencia (hallazgo R1-002 de la fase 4).
+  - [ ] La relectura de `VERIFY` sobre Figma la hace un lector independiente del ejecutor, con sus propias credenciales de solo lectura.
 
 ## Fase 6 — Configuración multiproyecto e instalación
 

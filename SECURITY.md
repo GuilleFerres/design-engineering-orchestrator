@@ -205,6 +205,14 @@ bloqueado. Requisitos para habilitar escrituras reales o ejecutores reales con u
   externos se interrumpen (`ProcessRunner`). En Windows solo se termina el proceso hijo directo, y
   en POSIX un descendiente que cree su propia sesión escapa de la terminación del grupo.
 - Las evidencias no se firman ni rotan.
+- La traza de una tarea `VERIFY` 1.1 guarda la huella SHA-256 de `expected` **sin sal ni clave**
+  (ADR-021). Los valores esperados suelen ser predecibles (colores, textos cortos, booleanos), así que
+  quien acceda a una evidencia puede deducirlos por diccionario. No compartas evidencias fuera del
+  equipo que ya conoce esos valores. Una sal guardada junto a la evidencia no lo resuelve; la
+  corrección prevista para la fase 5 es una huella HMAC con una clave local que no viaje con la
+  evidencia (hallazgo R1-002).
+- La comparación de `VERIFY` usa el `observed` que devuelve el ejecutor: un ejecutor que mienta puede
+  engañarla (ADR-021). Una relectura independiente, con credenciales propias, llega en la fase 5.
 
 ## Notificación de vulnerabilidades
 
